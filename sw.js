@@ -2,7 +2,7 @@
 'use strict';
 const ROOT=new URL(self.registration.scope);
 const PREFIX='co-pwa-'+ROOT.pathname+'-';
-const CACHE=PREFIX+'v3';
+const CACHE=PREFIX+'v3-r1';
 const INDEX=new URL('index.html',ROOT).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
 const LOCAL=['index.html','manifest.webmanifest','icon-192.png','icon-512.png','logo-marc.png','physical-local-140.js','stock-import-130.js','stock-import-ui-130.js','jefatura-21.js?v=2.1.21','record-import-20.js?v=2.1.18','record-import-ui-20.js?v=2.1.18','talleres-140.js?v=2.1.13-r1','push-140.js?v=1.4.4','avisos-150.js?v=3','enlaces-216.js?v=2.1.13-r1','reporte-hoy-217.js?v=2.1.21','eliminacion-2113.js?v=2.1.13-r1','incidencias-2120.js?v=2.1.21'].map(x=>new URL(x,ROOT).href);

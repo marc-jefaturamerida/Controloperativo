@@ -1235,7 +1235,21 @@ function assignmentReportR11({branch,recipient,actor,codes},when=new Date()){
  let parts;try{parts=format(zone);}catch{parts=format('UTC');zoneLabel=' UTC';}
  const get=key=>parts.find(p=>p.type===key).value;
  const date=`${get('day')}/${get('month')}/${get('year')} - ${get('hour')}:${get('minute')} hrs${zoneLabel}`;
- return [clean(branch.nombre),date,'',`*${clean(recipient)}*, se te asignan las siguientes tarjetas:`,'',...codes.map(code=>String(code).slice(-5)),'',`Total de tarjetas asignadas: ${codes.length}`,'',`Asignadas por *${clean(actor)}*.`,'','Confirma este mensaje de que recibiste las tarjetas.'].join('\n');
+ 
+return [
+    clean(branch.nombre),
+    date,
+    '',
+    `*${clean(recipient)}*, se te asignan las siguientes tarjetas:`,
+    '',
+    ...codes.map(code => String(code).slice(-5)),
+    '',
+    `Total de tarjetas asignadas: ${codes.length}`,
+    `Asignadas por *${clean(actor)}*.`,
+    '',
+    'Confirma este mensaje de que recibiste las tarjetas.'
+].join('\n');
+
 }
 function showAssignmentReportR11(text,owner){
  if(profile!==owner)return;

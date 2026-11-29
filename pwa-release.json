@@ -1,5 +1,5 @@
 {
-  "sequence": 8,
-  "version": "V3-r8",
-  "worker": "sw-v3-r8.js"
+  "sequence": 9,
+  "version": "V3-r9",
+  "worker": "sw-v3-r9.js"
 }

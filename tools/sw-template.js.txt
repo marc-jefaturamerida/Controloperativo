@@ -1,0 +1,70 @@
+/* MARC: paquete local verificado, navegación fijada a la versión activa. */
+'use strict';
+const RELEASE=__RELEASE__, BRIDGE=__BRIDGE__;
+const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
+const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
+const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+const FILES=__FILES__;
+const assets=new Map(Object.entries(FILES).map(([name,digest])=>[new URL(name,SNAP).href,digest]));
+const paths=new Set(Object.keys(FILES).map(name=>new URL(name,ROOT).pathname));
+const clientVersions=new Map();
+const unavailable=()=>new Response('MARC: archivos de esta versión no disponibles. Conéctate y vuelve a abrir la aplicación.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+function shellPath(u){return u.origin===ROOT.origin&&(u.pathname===ROOT.pathname||u.pathname===new URL('index.html',ROOT).pathname);}
+async function download(url,digest){
+ const ac=new AbortController(), timer=setTimeout(()=>ac.abort(),20000);
+ try{const r=await fetch(url,{cache:'no-store',credentials:url===SDK?'omit':'same-origin',mode:url===SDK?'cors':'same-origin',signal:ac.signal});
+ if(!r.ok||r.redirected||r.type==='opaque')throw Error('No se pudo preparar '+url);
+ const bytes=await r.clone().arrayBuffer();if(!bytes.byteLength)throw Error('Archivo vacío '+url);
+ if(digest){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==digest)throw Error('Integridad incorrecta '+url);}
+ else if(!/javascript|ecmascript/i.test(r.headers.get('content-type')||''))throw Error('SDK no válido');
+ return r;}finally{clearTimeout(timer);}
+}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ // Descargar y verificar todo antes de publicar ningún archivo en la caché de la versión.
+ const files=await Promise.all([...assets,[SDK,null]].map(async([url,digest])=>[url,await download(url,digest)]));
+ const c=await caches.open(CACHE);for(const [url,response] of files)await c.put(url,response);
+ // Puente para V3-r7: cambia el controlador sin recargar páginas antiguas ni borrar sus archivos.
+ if(BRIDGE&&self.registration.active&&new URL(self.registration.active.scriptURL).pathname===new URL('sw.js',ROOT).pathname)await self.skipWaiting();
+})()));
+async function windows(){return (await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>shellPath(new URL(c.url)));}
+async function prune(){
+ const list=await windows();if(list.some(c=>clientVersions.get(c.id)!==RELEASE))return;
+ for(const key of await caches.keys()){
+  if(!key.startsWith(PREFIX)||key===CACHE)continue;
+  const suffix=key.slice(PREFIX.length), m=/^v3-r(\d+)(?:-verified)?$/.exec(suffix);
+  if(m&&Number(m[1])<RELEASE)await caches.delete(key);
+ }
+}
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const c of await windows())c.postMessage({type:'MARC_REPORT_RELEASE'});await prune();})()));
+self.addEventListener('message',e=>{
+ const data=e.data||{};
+ if(data.type==='MARC_RELEASE'){e.ports[0]?.postMessage({release:RELEASE});return;}
+ if(data.type==='MARC_ACTIVATE'&&data.release===RELEASE){e.waitUntil(self.skipWaiting());return;}
+ if(data.type==='MARC_CLIENT_RELEASE'&&e.source?.id&&shellPath(new URL(e.source.url))){clientVersions.set(e.source.id,data.release);e.waitUntil(prune());}
+});
+async function verified(c,url){const hit=await c.match(url);if(hit)return hit;try{const response=await download(url,assets.get(url));await c.put(url,response.clone());return response;}catch{return unavailable();}}
+async function navigation(){const c=await caches.open(CACHE);const saved=await c.match(INDEX);if(saved){const hits=await Promise.all([...assets.keys(),SDK].map(url=>c.match(url)));if(hits.every(Boolean))return saved;}
+ // Si el navegador eliminó parte de la caché, reparar solo desde el snapshot inmutable.
+ const results=await Promise.all([...assets.keys(),SDK].map(url=>verified(c,url)));return results.every(r=>r.ok)?await c.match(INDEX)||unavailable():unavailable();}
+async function staticFile(req,u,clientId){
+ const c=await caches.open(CACHE);
+ if(assets.has(u.href)||u.href===SDK)return verified(c,u.href);
+ // Las ventanas antiguas pueden seguir trabajando. Nunca sustituir sus JS versionados por los nuevos.
+ const keys=(await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE&&/^v3-r\d+(?:-verified)?$/.test(k.slice(PREFIX.length)));
+ if(clientVersions.get(clientId)!==RELEASE||u.search){for(const key of keys){const old=await caches.open(key), hit=await old.match(req);if(hit)return hit;}}
+ if(!paths.has(u.pathname)||(u.search&&u.search!=='?v=3-r'+RELEASE))return unavailable();
+ // Recursos raíz utilizados por el manifest o código existente.
+ const alias=new URL(u.pathname.slice(ROOT.pathname.length),SNAP);
+ return verified(c,alias.href);
+}
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);if(req.mode==='navigate'&&shellPath(u)){e.respondWith(navigation());return;}if(u.href===SDK||(u.origin===ROOT.origin&&(paths.has(u.pathname)||/^pwa\/v3-r\d+\/[^/]+$/.test(u.pathname.slice(ROOT.pathname.length))&&u.pathname.startsWith(ROOT.pathname))))e.respondWith(staticFile(req,u,e.clientId));});
+
+// Web Push: nunca usa datos de usuario ni respuestas de evaluación en la pantalla de bloqueo.
+self.addEventListener('push',e=>e.waitUntil((async()=>{
+ const c=await caches.open('marc-push-consent-'+ROOT.pathname);
+ if(!await c.match(new URL('__marc_push_consent__',ROOT).href))return;
+ let data;try{data=e.data?.json();}catch{return;}
+ if(!data||typeof data.title!=='string'||typeof data.body!=='string'||typeof data.id!=='string')return;
+ await self.registration.showNotification(data.title.slice(0,120),{body:data.body.slice(0,300),icon:new URL('icon-192.png',ROOT).href,tag:'marc-push-'+data.id.slice(0,80),data:{url:ROOT.href}});
+})()));
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});const client=list.find(c=>{const u=new URL(c.url);return shellPath(u);});if(client){await client.focus();return;}await self.clients.openWindow(ROOT.href);})());});

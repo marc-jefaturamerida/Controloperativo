@@ -1,0 +1,14 @@
+OK instalación incompleta/corrupta rechazada sin borrar versión previa
+OK instalación íntegra y puente desde r7; caché antigua preservada
+OK offline coherente, compatibilidad con página anterior, exclusión de API y POST
+OK navegación online no sustituye el HTML activo por una respuesta de red
+OK limpieza diferida, sin eliminar consentimiento push ni caché piloto
+OK recuperación de caché desde snapshot verificado
+OK actualizaciones diferidas por captura, formulario, sincronización o diálogo
+OK recarga segura y rechazo de manifiesto anterior
+TODAS LAS PRUEBAS SIMULADAS CORRECTAS
+
+Comparación con V3-r7: solo se modificaron index.html y sw.js; el resto de archivos originales, incluidos Supabase y SQL, conserva los mismos bytes.
+20 huellas SHA-256 correctas en cada worker.
+Sintaxis de JS externo e inline: correcta.
+Chromium: bloqueado por política local (ERR_BLOCKED_BY_ADMINISTRATOR); pendiente prueba real.

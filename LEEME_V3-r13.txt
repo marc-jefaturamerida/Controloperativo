@@ -1,0 +1,28 @@
+MARC V3-r13 — Optimización del lector de manuales
+Base: paquete MARC V3-r12_03_GitHub.zip ya suministrado. No se ha conectado al repositorio vivo.
+
+INSTALACIÓN (solo GitHub Pages; no modificar Supabase)
+1. Agregar pwa/v3-r13/ completa, manuales-r13.js y sw-v3-r13.js.
+2. Sustituir index.html y sw.js. Mantener todos los snapshots anteriores.
+3. Confirmar que GitHub Pages desplegó este primer commit correctamente.
+4. Sustituir pwa-release.json en un commit separado, al final.
+5. Cerrar el manual y terminar operaciones en curso antes de que se aplique la actualización.
+6. Verificar que el pie muestra V3-r13 y abrir Ayuda > Manuales ilustrados > Consultar manuales.
+No subir este LEEME ni tools/ (pruebas locales opcionales). No subir PDF, JPG de los manuales ni manifiestos privados.
+
+FUNCIONES
+- Precarga progresiva: página solicitada y hasta tres vecinas hacia adelante y atrás; máximo dos solicitudes de páginas simultáneas, caché RAM de hasta nueve imágenes protegidas; en continuo, hasta cinco lienzos cercanos.
+- Pantalla completa nativa si el navegador la permite y alternativa de ocupación del área disponible. Modo por página o lectura continua, índice, búsqueda, navegación lateral táctil a escala <=100%, zoom táctil y botones, ajuste al ancho y página completa, controles ocultables y ocultación automática durante lectura sin controles enfocados.
+- Conserva el número de la última página por usuario/manual/edición en almacenamiento local. No guarda ahí las páginas, texto, PDF ni credenciales.
+- Las páginas siguen llegando desde manuales-protegidos con marca de agua incorporada. Se revalida el acceso durante lectura: intento de renovación al quedar 15 s, concesión local de lectura de hasta 30 s desde una validación positiva. Al cerrar, perder red, ocultar la ventana, expirar la concesión o detectar denegación, elimina el contenido de la memoria del lector y cancela descargas. Las páginas precargadas pueden mostrarse dentro de dicha concesión sin una solicitud individual nueva. Como en cualquier aplicación web, no impide capturas de pantalla ni extracción por un lector autorizado.
+- Se conserva la compresión JPEG 85 de la Edge Function ya desplegada para evitar pérdida de legibilidad. La aceleración se obtiene por precarga, reutilización, concurrencia acotada y renderización cercana; no se ha medido el rendimiento de producción.
+
+VALIDACIÓN LOCAL
+Node: pruebas simuladas del service worker y gestor de actualizaciones; integridad SHA-256 de los recursos. Chromium: pruebas con API simulada de carga y reutilización de páginas, navegación, scroll, zoom y gestos, modos, ocultación de controles, pantalla amplia, búsqueda, enlaces, última página, limpieza al ocultar y denegación 403. No se ejecutaron pruebas contra Supabase real ni Android/iPhone físicos.
+
+PRUEBAS EN PRODUCCIÓN
+1. Administrador: tres manuales, marcas de agua, primera carga, avanzar/retroceder, índice y búsqueda.
+2. Supervisor: solo supervisor/promotor; promotor: solo promotor.
+3. Desplazamiento continuo, zoom, modo pantalla completa, volver al catálogo, recuperación de última página.
+4. Cerrar manual o perder red: comprobar que la lectura se bloquea. Al recuperar conexión abrir de nuevo.
+5. Ayuda rápida, tutorial, entrenamiento, registros y sincronización sin cambios.

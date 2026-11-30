@@ -23,7 +23,7 @@
  }catch{return false;}}
  function ask(worker){return new Promise(resolve=>{if(!worker){resolve(0);return;}const ch=new MessageChannel();const finish=n=>{clearTimeout(t);ch.port1.close();resolve(n);};const t=setTimeout(()=>finish(0),2000);ch.port1.onmessage=e=>finish(Number(e.data?.release)||0);try{worker.postMessage({type:'MARC_RELEASE'},[ch.port2]);}catch{finish(0);}});}
  function report(){navigator.serviceWorker.controller?.postMessage({type:'MARC_CLIENT_RELEASE',release:page});}
- function toast(){label('Aplicación actualizada · '+(page===21?'V4.1':'V3-r'+page));setTimeout(()=>{if(controllerRelease===page&&!reg?.waiting)label('');},6500);}
+ function toast(){label('Aplicación actualizada · '+(page===22?'V4.2':page===21?'V4.1':'V3-r'+page));setTimeout(()=>{if(controllerRelease===page&&!reg?.waiting)label('');},6500);}
  async function status(){const worker=navigator.serviceWorker.controller;const n=await ask(worker);if(worker!==navigator.serviceWorker.controller)return;if(worker&&!n&&new URL(worker.scriptURL).pathname.endsWith('/sw.js'))legacySeen=true;const priorHigh=readHigh(), priorController=controllerRelease;controllerRelease=n;if(n){storeHigh(n);report();}if(n===page){try{pwaReady8=true;}catch{}if(!readyShown){readyShown=true;let updated=false;try{updated=sessionStorage.getItem(key+':notice')!==String(page)&&sessionStorage.getItem(key+':notice')!==null;sessionStorage.setItem(key+':notice',String(page));}catch{}if(updated||legacySeen||(priorHigh>0&&priorHigh<page)||(priorController>0&&priorController<page))toast();else label('');}}else if(n>page)label('Actualización lista · se aplicará al terminar');}
  async function tick(){if(running||reloading)return;running=true;try{
   const controller=navigator.serviceWorker.controller;

@@ -1,0 +1,9 @@
+-- MARC V4.2. Solo lectura; no expone folios, nombres, endpoints ni secretos.
+SELECT 'rpc_incidencias_integrada' AS comprobacion, coalesce((position('PERFORM operativo_privado.marc_push_incidencia_v42(i.id);' IN pg_get_functiondef(to_regprocedure('public.marc_incidencias_2120(text,jsonb)')))>0)::text,'false') AS resultado
+UNION ALL SELECT 'selector_push_integrado',coalesce((position('operativo_privado.marc_incidencia_destino_v42' IN pg_get_functiondef(to_regprocedure('public.marc_push_claim_140(integer)')))>0)::text,'false')
+UNION ALL SELECT 'encolado_privado',coalesce((NOT has_function_privilege('authenticated',to_regprocedure('operativo_privado.marc_push_incidencia_v42(uuid)'),'EXECUTE') AND NOT has_function_privilege('anon',to_regprocedure('operativo_privado.marc_push_incidencia_v42(uuid)'),'EXECUTE') AND NOT has_function_privilege('service_role',to_regprocedure('operativo_privado.marc_push_incidencia_v42(uuid)'),'EXECUTE'))::text,'false')
+UNION ALL SELECT 'reclamo_solo_servidor',(has_function_privilege('service_role','public.marc_push_claim_140(integer)','EXECUTE') AND NOT has_function_privilege('authenticated','public.marc_push_claim_140(integer)','EXECUTE') AND NOT has_function_privilege('anon','public.marc_push_claim_140(integer)','EXECUTE'))::text
+UNION ALL SELECT 'cron_activo',coalesce((SELECT active::text FROM cron.job WHERE jobname='marc-push-140'),'ausente')
+UNION ALL SELECT 'referencias_vault',count(*)::text FROM vault.decrypted_secrets WHERE name IN ('marc_push_url','marc_push_job_secret')
+UNION ALL SELECT 'push_habilitado',coalesce((SELECT enabled::text FROM operativo_privado.marc_push_settings_140 WHERE singleton),'ausente')
+UNION ALL SELECT 'incidencias_entregas_'||state,count(*)::text FROM operativo_privado.marc_push_delivery_140 WHERE kind='incidencia_v42' GROUP BY state;

@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=15, BRIDGE=true;
+const RELEASE=16, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -12,20 +12,20 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "fc14a6063c65516886d69dbbc45d871da54bd8e0008a4dc311db5c3e39c12dee",
+ "index.html": "b5d776ee1650cbe1111477bd4727a214ce506e06fab08fa06ebd6c8c99a43ed5",
  "jefatura-21.js": "f2532a5f52cb905a6bd2abf6733c659ac0287e22c90d9cdbf6306e748c8435f7",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
  "manifest.webmanifest": "987238e9c728612297742ac31cce4505745ffac15c840bb7673e3591eb8caab9",
  "manuales-r13.js": "46e38929b0d63a0436996e10a6cecbb4426c336530fe926b666de0e1c109e14a",
  "physical-local-140.js": "64f34fbd1599bcc1f011d68694a97756cb59269d6fa51e55e0c233c80a1b2034",
- "push-140.js": "e93664eb0e1e3680e49bf4905ec6c3973862fc4dc12b967b6e31c3e3776d7b66",
+ "push-140.js": "c8c1df2df1bbc9edfd422c2fa09dd4f1b41fd2f331e97cb1f2252249fbfb1ff4",
  "pwa-update-v3-r8.js": "68437ce430df7153da398cdd9aabaa591a3d3574d4fd0d962ea91f139946a73d",
  "record-import-20.js": "62c1aade32309dcdc7f87fa2210ca75d35f27aeb54a0943a9109629e48386a70",
  "record-import-ui-20.js": "15ef07948e7d9ceb3ae1773f1b4f120503e04fc29cc099f442d62af1f13899fb",
  "reporte-hoy-217.js": "ebd76d62eae574d39a5782c86e04815842888a632498320db4597d10417aa47a",
  "stock-import-130.js": "17a313e7e3c5230ffa958fa61ba4d315df0c37e7624d24471aa87bca314931cb",
  "stock-import-ui-130.js": "603b3935985c9da36354b3ffcc8f27d2deb14f625b6363fc96e5ba060dd1fd46",
- "talleres-140.js": "7407c3d571c39cc56feeb383b6a3699b69f5464a704f9a0770680f562bd4ae1c",
+ "talleres-140.js": "c41b1b338205563dda3c30ee6bd98ddb27940042f99b5f29ad7294ca62c871b4",
  "validaciones-r14.js": "aa050813e1290d1ce19b1d509c3fb4b80b000fe1a39cf3b3be03bfc5868ec12c"
 };
 const assets=new Map(Object.entries(FILES).map(([name,digest])=>[new URL(name,SNAP).href,digest]));

@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=14, BRIDGE=true;
+const RELEASE=15, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -12,7 +12,7 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "067a2c9e61e9629724e5f267daa137ae71131a34c4317e91445a37e4d37eed49",
+ "index.html": "fc14a6063c65516886d69dbbc45d871da54bd8e0008a4dc311db5c3e39c12dee",
  "jefatura-21.js": "f2532a5f52cb905a6bd2abf6733c659ac0287e22c90d9cdbf6306e748c8435f7",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
  "manifest.webmanifest": "987238e9c728612297742ac31cce4505745ffac15c840bb7673e3591eb8caab9",
@@ -26,7 +26,7 @@ const FILES={
  "stock-import-130.js": "17a313e7e3c5230ffa958fa61ba4d315df0c37e7624d24471aa87bca314931cb",
  "stock-import-ui-130.js": "603b3935985c9da36354b3ffcc8f27d2deb14f625b6363fc96e5ba060dd1fd46",
  "talleres-140.js": "7407c3d571c39cc56feeb383b6a3699b69f5464a704f9a0770680f562bd4ae1c",
- "validaciones-r14.js": "872c5c59b59d70f2e75d5a3708ae61c8c880fdc3decc4e47d09be28208fd377a"
+ "validaciones-r14.js": "aa050813e1290d1ce19b1d509c3fb4b80b000fe1a39cf3b3be03bfc5868ec12c"
 };
 const assets=new Map(Object.entries(FILES).map(([name,digest])=>[new URL(name,SNAP).href,digest]));
 const paths=new Set(Object.keys(FILES).map(name=>new URL(name,ROOT).pathname));

@@ -19,18 +19,18 @@ window.MarcR6=(()=>{
  }
  function sync(){if(!panel)return;panel.querySelector('[data-r6-switch]').textContent=shown?legacyLabels[view]:labels[view]+' · R6';panel.querySelector('[data-r6-state]').textContent=mode==='parallel'?'Motor configurable · Consulta en paralelo':'Vista administrativa · Motor anterior activo';panel.querySelector('[data-r6-switch]').setAttribute('aria-pressed',String(!shown));if(shown&&ready&&mode==='parallel'&&view!=='home')dest?.classList.add('marc-r6-suppressed');else legacy()}
  function note(t){if(panel)panel.querySelector('[data-r6-message]').textContent=t}
- function launch(){if(!valid())return;disposeFrame();shown=true;frame=make('iframe');frame.title='MARC · '+labels[view];frame.referrerPolicy='no-referrer';frame.className='marc-r6-frame';frame.src=new URL('mediciones-r6/index.html?layout=unified&page='+encodeURIComponent(map[view]),location.href).href;panel.append(frame);note('Consultando el motor configurable…');sync();timeout=setTimeout(()=>{if(!ready&&valid()){note('No se pudo cargar R6. Puedes continuar con el motor anterior o reintentar.');legacy()}},25000)}
+ function launch(){if(!valid())return;disposeFrame();shown=true;frame=make('iframe');frame.title='MARC · '+labels[view];frame.referrerPolicy='no-referrer';frame.className='marc-r6-frame';frame.src=new URL('mediciones-r6/index.html?layout=unified&rev=27&page='+encodeURIComponent(map[view]),location.href).href;panel.append(frame);note('Consultando el motor configurable…');sync();timeout=setTimeout(()=>{if(!ready&&valid()){note('No se pudo cargar R6. Puedes continuar con el motor anterior o reintentar.');legacy()}},25000)}
  function canLeave(){try{if(frame?.contentWindow?.MARC_R6_DIRTY?.())return confirm('Hay cambios sin guardar en R6. ¿Salir de esta vista?')}catch{}return true}
  function toggle(){if(!valid()||!canLeave())return;if(shown){shown=false;disposeFrame();note('Motor anterior disponible. Los datos de R6 se conservan.');sync();dest?.scrollIntoView({block:'start'});}else launch()}
  function childReady(source){if(!trusted(source))return;ready=true;clearTimeout(timeout);note('');sync()}
  function childError(source,message){if(!trusted(source))return;ready=false;legacy();note('R6: '+String(message||'No se pudo consultar.'));}
- function resize(source,height){if(trusted(source)&&Number.isFinite(height))frame.style.height=Math.max(280,Math.min(16000,Math.ceil(height)+4))+'px'}
+ function resize(source,height){if(trusted(source)&&Number.isFinite(height)&&height>=0){const next=Math.max(280,Math.ceil(view==='calc'?height:Math.min(16000,height))+4)+'px';if(frame.style.height!==next)frame.style.height=next;}}
  async function mount(id){
   if(!map[id]||!online()||id==='manage'&&profile.rol!=='administrador'){reset();return}
   if(view===id&&owner===profile&&panel?.isConnected)return;
   reset();view=id;owner=profile;const t=serial;
   try{const result=await db.rpc('marc_r6_control',{p_action:'status',p_payload:{}});if(t!==serial||!online()||owner!==profile||active!==id)return;if(result.error)return;const s=result.data;if(s?.mode!=='parallel'&&profile.rol!=='administrador')return;
-   mode=s.mode;dest=document.getElementById(id);if(!dest)return;panel=make('section');panel.className='marc-r6-panel';panel.dataset.marcR6='1';
+   mode=s.mode;dest=document.getElementById(id);if(!dest)return;panel=make('section');panel.className='marc-r6-panel';panel.dataset.marcR6='1';panel.dataset.r6View=id;
    const head=make('div');head.className='marc-r6-heading';const block=make('div');const crumb=make('div','CONTROL OPERATIVO / '+labels[id].toUpperCase());crumb.className='marc-r6-kicker';const title=make('h1',labels[id]);const state=make('p');state.dataset.r6State='';block.append(crumb,title,state);
    const b=make('button',legacyLabels[id]);b.type='button';b.className='btn';b.dataset.r6Switch='';b.onclick=toggle;const buttons=make('div');buttons.className='marc-r6-actions';buttons.append(b);
    if(id==='home'){const records=make('button','Ir a registros');records.type='button';records.className='btn primary';records.onclick=()=>dest?.scrollIntoView({block:'start'});buttons.append(records)}

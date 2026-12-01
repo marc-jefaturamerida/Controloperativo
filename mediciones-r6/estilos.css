@@ -11,3 +11,9 @@
 /* Embedded unified shell. The previous standalone bridge remains compatible. */
 html.unified-r6,html.unified-r6 body{background:transparent;min-height:0;height:auto;overflow:visible}html.unified-r6 body>header,html.unified-r6 body>footer{display:none}html.unified-r6 main{padding:0;max-width:none;margin:0;min-width:0}html.unified-r6 #notice{font-size:12px;margin:0 0 12px}html.unified-r6 #nav{margin:0 0 12px;gap:6px}html.unified-r6 #nav button{border:1px solid #dce5e8;border-radius:8px}html.unified-r6 #nav button.active{background:#087c79;border-color:#087c79;color:white}html.unified-r6 .panel{box-shadow:0 3px 10px #103b5308;border-color:#dce5e8;border-radius:12px}html.unified-r6 .metric{background:white;border-color:#dce5e8;border-radius:10px}html.unified-r6 .metric strong{color:#103b53}html.unified-r6 .cards{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}html.unified-r6 h2{color:#103b53}html.unified-r6 .scroll{overscroll-behavior-x:contain}html.unified-r6 button:focus-visible{outline-color:#087c79}
 @media(max-width:600px){html.unified-r6 .cards{grid-template-columns:repeat(2,minmax(0,1fr))}html.unified-r6 .fields{grid-template-columns:repeat(2,minmax(0,1fr))}html.unified-r6 button{min-height:40px}html.unified-r6 input,html.unified-r6 select{font-size:16px}html.unified-r6 .metric{padding:10px}}
+
+/* R27: el desplazamiento vertical de Calculadoras pertenece a la pantalla principal. */
+html.unified-r6.r6-single-scroll,html.unified-r6.r6-single-scroll body{height:auto;min-height:0;overflow:hidden;}
+html.unified-r6.r6-single-scroll main{display:flow-root;overflow:visible;height:auto;min-height:0;padding-bottom:4px;}
+html.unified-r6.r6-single-scroll .scroll{height:auto!important;max-height:none!important;overflow-x:auto;overflow-y:hidden;overscroll-behavior-y:auto;scrollbar-gutter:auto;}
+html.unified-r6.r6-single-scroll .scroll th,html.unified-r6.r6-single-scroll .quality-table tr:last-child td{top:auto;bottom:auto;}

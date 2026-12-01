@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=25, BRIDGE=true;
+const RELEASE=26, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -13,8 +13,8 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "76e73c69deffd6d32221ddd798cac513e3dd3db8895219eed30c01871b12ae6e",
- "integracion-r6.js": "ea3f287810c42153e0217e18fed911ffbdfdc6735e53e09a9b5d40293e00df80",
+ "index.html": "260a13ef5cf3bb3141bd26f1452ad36601a93e771dc7d63fcd29d6f579c6f9a1",
+ "integracion-r6.js": "2cbdc366da706f6d05e27fa37cd322f594bb3f9b2e1e54c1e6b59871fca33853",
  "jefatura-21.js": "5372c0dfdf71d8ff82fc3ff338bbc8aef95ce03905f78aad635b07bb2e5d6591",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
  "manifest.webmanifest": "987238e9c728612297742ac31cce4505745ffac15c840bb7673e3591eb8caab9",
@@ -22,7 +22,7 @@ const FILES={
  "periodos-v41.js": "3f002a89f3e6737703a022d30aa925b3e6076e0d8802e6afbe1a456f1e6328c5",
  "physical-local-140.js": "64f34fbd1599bcc1f011d68694a97756cb59269d6fa51e55e0c233c80a1b2034",
  "push-140.js": "c78997ba50855ec6858a73d8f1208beda0f839b0188b61a702d27475ad5ffa5e",
- "pwa-update-v3-r8.js": "ca42b4bd49cabb61ec05567b79cada6110607b0409b6340545f8fde1f8c2e08d",
+ "pwa-update-v3-r8.js": "54d8c259872784148a595377e8eda3dfd4b85400a85567f72674143209865f6c",
  "record-import-20.js": "62c1aade32309dcdc7f87fa2210ca75d35f27aeb54a0943a9109629e48386a70",
  "record-import-ui-20.js": "15ef07948e7d9ceb3ae1773f1b4f120503e04fc29cc099f442d62af1f13899fb",
  "reporte-hoy-217.js": "ebd76d62eae574d39a5782c86e04815842888a632498320db4597d10417aa47a",

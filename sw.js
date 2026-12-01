@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=30, BRIDGE=true;
+const RELEASE=31, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -13,8 +13,8 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "1787f34a8475349275583448242624af379fcb28e24fc90c6271203ab841710c",
- "integracion-r6.js": "7e8ff4e6be65aaa31ffd7b55a9bf80264e0a16332dd1cadce07b362f694176cb",
+ "index.html": "c3005d58c6ecb6404942a28b43da65565fed433e5bf28a15f9068a9d72246685",
+ "integracion-r6.js": "38624e457f6069d89d484cedf186e50b8e615879afd00b8b6e9f4de71e00e110",
  "jefatura-21.js": "5372c0dfdf71d8ff82fc3ff338bbc8aef95ce03905f78aad635b07bb2e5d6591",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
  "manifest.webmanifest": "987238e9c728612297742ac31cce4505745ffac15c840bb7673e3591eb8caab9",
@@ -22,7 +22,7 @@ const FILES={
  "periodos-v41.js": "3f002a89f3e6737703a022d30aa925b3e6076e0d8802e6afbe1a456f1e6328c5",
  "physical-local-140.js": "64f34fbd1599bcc1f011d68694a97756cb59269d6fa51e55e0c233c80a1b2034",
  "push-140.js": "9e0e34c9e6accc09544e7be55c6716e32b95bed8ad764c2828369b8ca90ec439",
- "pwa-update-v3-r8.js": "c09bfa21c6ce3b98f2dbe1a750955e89561941d7d05f421a65e0a66cb8d29ff7",
+ "pwa-update-v3-r8.js": "50a7a7d1a26e45ca310368f28ead021cf8f21f4309fb4182c5d2fa168dbaa383",
  "record-import-20.js": "62c1aade32309dcdc7f87fa2210ca75d35f27aeb54a0943a9109629e48386a70",
  "record-import-ui-20.js": "15ef07948e7d9ceb3ae1773f1b4f120503e04fc29cc099f442d62af1f13899fb",
  "reporte-hoy-217.js": "ebd76d62eae574d39a5782c86e04815842888a632498320db4597d10417aa47a",
@@ -45,6 +45,11 @@ async function download(url,digest){
  else if(!/javascript|ecmascript/i.test(r.headers.get('content-type')||''))throw Error('SDK no válido');
  return r;}finally{clearTimeout(timer);}
 }
+async function refreshVerifiedAssets(){
+ const files=await Promise.all([...assets,[SDK,null]].map(async([url,digest])=>[url,await download(url,digest)]));
+ const c=await caches.open(CACHE);for(const [url,response] of files)await c.put(url,response);
+ for(const req of await c.keys())if(!assets.has(req.url)&&req.url!==SDK)await c.delete(req);
+}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Descargar y verificar todo antes de publicar ningún archivo en la caché de la versión.
  const files=await Promise.all([...assets,[SDK,null]].map(async([url,digest])=>[url,await download(url,digest)]));
@@ -65,6 +70,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.cl
 self.addEventListener('message',e=>{
  const data=e.data||{};
  if(data.type==='MARC_RELEASE'){e.ports[0]?.postMessage({release:RELEASE});return;}
+ if(data.type==='MARC_REPAIR_CACHE'&&data.release===RELEASE&&e.source?.url&&shellPath(new URL(e.source.url))){e.waitUntil((async()=>{try{await refreshVerifiedAssets();await prune();e.ports[0]?.postMessage({ok:true,release:RELEASE});}catch(err){e.ports[0]?.postMessage({ok:false,message:String(err?.message||err)});}})());return;}
  if(data.type==='MARC_ACTIVATE'&&data.release===RELEASE){e.waitUntil(self.skipWaiting());return;}
  if(data.type==='MARC_CLIENT_RELEASE'&&e.source?.id&&shellPath(new URL(e.source.url))){clientVersions.set(e.source.id,data.release);e.waitUntil(prune());}
 });
@@ -83,7 +89,7 @@ async function staticFile(req,u,clientId){
  const alias=new URL(u.pathname.slice(ROOT.pathname.length),SNAP);
  return verified(c,alias.href);
 }
-self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);if(req.mode==='navigate'&&shellPath(u)){e.respondWith(navigation());return;}if(u.href===SDK||(u.origin===ROOT.origin&&(paths.has(u.pathname)||/^pwa\/v3-r\d+\/[^/]+$/.test(u.pathname.slice(ROOT.pathname.length))&&u.pathname.startsWith(ROOT.pathname))))e.respondWith(staticFile(req,u,e.clientId));});
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);if(req.mode==='navigate'&&shellPath(u)){e.respondWith(navigation());return;}if(u.origin===ROOT.origin&&u.pathname.startsWith(new URL('mediciones-r6/',ROOT).pathname)&&/\.(html|js|css|png)$/.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}));return;}if(u.href===SDK||(u.origin===ROOT.origin&&(paths.has(u.pathname)||/^pwa\/v3-r\d+\/[^/]+$/.test(u.pathname.slice(ROOT.pathname.length))&&u.pathname.startsWith(ROOT.pathname))))e.respondWith(staticFile(req,u,e.clientId));});
 
 // Web Push: nunca usa datos de usuario ni respuestas de evaluación en la pantalla de bloqueo.
 self.addEventListener('push',e=>e.waitUntil((async()=>{

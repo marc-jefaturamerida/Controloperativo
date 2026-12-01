@@ -17,3 +17,10 @@ html.unified-r6.r6-single-scroll,html.unified-r6.r6-single-scroll body{height:au
 html.unified-r6.r6-single-scroll main{display:flow-root;overflow:visible;height:auto;min-height:0;padding-bottom:4px;}
 html.unified-r6.r6-single-scroll .scroll{height:auto!important;max-height:none!important;overflow-x:auto;overflow-y:hidden;overscroll-behavior-y:auto;scrollbar-gutter:auto;}
 html.unified-r6.r6-single-scroll .scroll th,html.unified-r6.r6-single-scroll .quality-table tr:last-child td{top:auto;bottom:auto;}
+
+/* V5: tablas y paneles integrados crecen con el contenido; conservar el scroll horizontal. */
+html.unified-r6.r6-single-scroll .edit-table,html.unified-r6.r6-single-scroll .panel>details .scroll,html.unified-r6.r6-single-scroll .r5-result .scroll{max-height:none!important;height:auto!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-y:auto;scrollbar-gutter:auto}
+html.unified-r6.r6-single-scroll .edit-table th,html.unified-r6.r6-single-scroll .panel>details .scroll th{position:static;top:auto}
+html.unified-r6.r6-single-scroll pre{max-height:none!important;overflow:visible!important;white-space:pre-wrap;overflow-wrap:anywhere}
+html.unified-r6 #nav[hidden]{display:none!important}
+.v5-admin-tabs .toolbar{flex-wrap:wrap;gap:8px}.v5-admin-tabs .toolbar button{white-space:normal}

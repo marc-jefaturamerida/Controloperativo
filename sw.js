@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=29, BRIDGE=true;
+const RELEASE=30, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -13,16 +13,16 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "3805e07d5603c27136d16d12507140b5441254b76381d9feeb7f1e9cefb9494f",
- "integracion-r6.js": "d5ff175012b0c6d4499fa3ed22a8b085d0f2e4484e24ab02ee5bf29c30c39794",
+ "index.html": "1787f34a8475349275583448242624af379fcb28e24fc90c6271203ab841710c",
+ "integracion-r6.js": "7e8ff4e6be65aaa31ffd7b55a9bf80264e0a16332dd1cadce07b362f694176cb",
  "jefatura-21.js": "5372c0dfdf71d8ff82fc3ff338bbc8aef95ce03905f78aad635b07bb2e5d6591",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
  "manifest.webmanifest": "987238e9c728612297742ac31cce4505745ffac15c840bb7673e3591eb8caab9",
  "manuales-r13.js": "46e38929b0d63a0436996e10a6cecbb4426c336530fe926b666de0e1c109e14a",
  "periodos-v41.js": "3f002a89f3e6737703a022d30aa925b3e6076e0d8802e6afbe1a456f1e6328c5",
  "physical-local-140.js": "64f34fbd1599bcc1f011d68694a97756cb59269d6fa51e55e0c233c80a1b2034",
- "push-140.js": "c78997ba50855ec6858a73d8f1208beda0f839b0188b61a702d27475ad5ffa5e",
- "pwa-update-v3-r8.js": "b3b207f451d0f03faeee2adc3705e977991c49bab724969fe3c2b56ac8ee4276",
+ "push-140.js": "9e0e34c9e6accc09544e7be55c6716e32b95bed8ad764c2828369b8ca90ec439",
+ "pwa-update-v3-r8.js": "c09bfa21c6ce3b98f2dbe1a750955e89561941d7d05f421a65e0a66cb8d29ff7",
  "record-import-20.js": "62c1aade32309dcdc7f87fa2210ca75d35f27aeb54a0943a9109629e48386a70",
  "record-import-ui-20.js": "15ef07948e7d9ceb3ae1773f1b4f120503e04fc29cc099f442d62af1f13899fb",
  "reporte-hoy-217.js": "ebd76d62eae574d39a5782c86e04815842888a632498320db4597d10417aa47a",

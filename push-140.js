@@ -27,8 +27,8 @@ window.MarcPush140=(()=>{
  function status(root,text){root.querySelector('.pn-message').textContent=text;}
  function reset(){++generation;for(const id of ['pushPersonalHostR16','adminPanel144_pushR16'])document.getElementById(id)?.replaceChildren();}
  async function open(global=false,initial){
-  const owner=profile,host=document.getElementById(global?'adminPanel144_pushR16':'pushPersonalHostR16');if(!owner||!host||global&&owner.rol!=='administrador')return;
-  const g=++generation,valid=()=>g===generation&&owner===profile&&host.isConnected&&(global?active==='manage'&&adminSection144==='pushR16':active==='pushPersonalR16');
+  const owner=profile,inAdmin=active==='manage'&&adminSection144==='pushR16',host=document.getElementById(inAdmin?'adminPanel144_pushR16':'pushPersonalHostR16');if(!owner||!host||global&&(!inAdmin||owner.rol!=='administrador')||!global&&(inAdmin?owner.rol!=='supervisor':owner.rol!=='promotor'))return;
+  const g=++generation,valid=()=>g===generation&&owner===profile&&host.isConnected&&(inAdmin?active==='manage'&&adminSection144==='pushR16':active==='pushPersonalR16');
   if(!valid())return;
   const root=node('div',undefined,'pn-center'),head=node('div',undefined,'pn-head'),intro=node('div');intro.append(node('span',global?'MARC / ADMINISTRACIÓN':'MARC / MI CUENTA','pn-kicker'),node('h2','Notificaciones push'),node('p',global?'Configuración, dispositivos y seguimiento de entregas.':'Administra tus avisos y dispositivos vinculados.','pn-muted'));head.append(intro,btn('Actualizar',()=>open(global,tab)));root.append(head);
   const nav=node('nav',undefined,'pn-tabs'),note=node('p','','pn-message'),body=node('div',undefined,'pn-body');note.setAttribute('role','status');note.setAttribute('aria-live','polite');root.append(nav,note,body);host.replaceChildren(root);

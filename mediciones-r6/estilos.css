@@ -24,3 +24,8 @@ html.unified-r6.r6-single-scroll .edit-table th,html.unified-r6.r6-single-scroll
 html.unified-r6.r6-single-scroll pre{max-height:none!important;overflow:visible!important;white-space:pre-wrap;overflow-wrap:anywhere}
 html.unified-r6 #nav[hidden]{display:none!important}
 .v5-admin-tabs .toolbar{flex-wrap:wrap;gap:8px}.v5-admin-tabs .toolbar button{white-space:normal}
+
+/* V5.1: un único desplazamiento vertical en el marco integrado. */
+html.unified-r6.r6-single-scroll,html.unified-r6.r6-single-scroll body{overflow:hidden!important;height:auto!important;min-height:0!important;max-height:none!important;}
+html.unified-r6.r6-single-scroll main,html.unified-r6.r6-single-scroll #workspace,html.unified-r6.r6-single-scroll #content{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;}
+html.unified-r6.r6-single-scroll .scroll,html.unified-r6.r6-single-scroll .edit-table,html.unified-r6.r6-single-scroll .r5-result .scroll,html.unified-r6.r6-single-scroll .panel>details .scroll{height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;}

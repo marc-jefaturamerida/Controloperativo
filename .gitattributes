@@ -1,0 +1,5 @@
+pwa/** -text
+/*.js -text
+/*.html -text
+/*.webmanifest -text
+/*.json -text

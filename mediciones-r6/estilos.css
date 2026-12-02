@@ -29,3 +29,12 @@ html.unified-r6 #nav[hidden]{display:none!important}
 html.unified-r6.r6-single-scroll,html.unified-r6.r6-single-scroll body{overflow:hidden!important;height:auto!important;min-height:0!important;max-height:none!important;}
 html.unified-r6.r6-single-scroll main,html.unified-r6.r6-single-scroll #workspace,html.unified-r6.r6-single-scroll #content{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;}
 html.unified-r6.r6-single-scroll .scroll,html.unified-r6.r6-single-scroll .edit-table,html.unified-r6.r6-single-scroll .r5-result .scroll,html.unified-r6.r6-single-scroll .panel>details .scroll{height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;}
+
+/* V5.11 theme tokens from the operational shell. */
+html[data-marc-theme42]{color:var(--theme-text42);background:var(--theme-surface42);--navy:var(--theme-navy42);--teal:var(--theme-accent42);--line:var(--theme-line42);accent-color:var(--teal)}
+html.unified-r6[data-marc-theme42],html.unified-r6[data-marc-theme42] body{background:transparent}
+html[data-marc-theme42] .r5-summary{background:var(--theme-soft42)}
+html[data-marc-theme42] .r5-summary strong,html.unified-r6[data-marc-theme42] .metric strong,html.unified-r6[data-marc-theme42] h2{color:var(--navy)}
+html.unified-r6[data-marc-theme42] #nav button.active{background:var(--teal);border-color:var(--teal)}
+html[data-marc-theme42] :is(button,input,select,.edit-table):focus-visible{outline-color:var(--teal)}
+html.unified-r6[data-marc-theme42] .panel{border-color:var(--line)}

@@ -4,14 +4,14 @@ if(unifiedR6){document.documentElement.classList.add('unified-r6','r6-single-scr
 
 // V5.4: refresh the canonical read after revision changes, without replacing local forms.
 if(unifiedR6){
- let checkingGoals54=false,lastInteraction54=0,lastCheck54=0;
+ let checkingGoals54=false,lastInteraction54=0,lastCheck54=0,lastCompactRead33=0;
  for(const ev of ['pointerdown','keydown','input','change'])document.addEventListener(ev,()=>lastInteraction54=Date.now(),true);
  const eligible54=()=>!!data&&navigator.onLine&&!document.hidden&&!loading&&!dirty&&!goalEdit&&!R4.hasPending?.()&&!R5.hasPending?.()&&!R5.isWorking?.()&&Date.now()-lastInteraction54>=2500&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&['control','objetivos','comparativas','contribucion','jefatura','remuneraciones'].includes(page)&&parent.MarcR6?.canAutoRefresh?.(window);
  async function refreshGoals54(force=false){
   if(checkingGoals54||!eligible54()||!force&&Date.now()-lastCheck54<10000)return;
   checkingGoals54=true;lastCheck54=Date.now();try{const q=await rpc('goal_sync',{p_publish:false});if(!q||!eligible54())return;
-   if(q.revision===goalsSeen53){if(goalsAck54!==q.revision)await acknowledgeGoals54(q.revision);return}
-   const recalc=page==='remuneraciones'&&R5.prepareGoalRefresh?.();R4.refreshBatch?.();await read();if(recalc&&page==='remuneraciones')await R5.finishGoalRefresh?.(recalc);note('Metas consultadas desde V5 · revisión '+(goalsSeen53??'sin verificar')+'.');if(goalReceiptError54)note('Metas consultadas; recepción pendiente: '+goalReceiptError54,true);
+   if(q.revision===goalsSeen53){if(compactEntry33&&role()==='supervisor'&&Date.now()-lastCompactRead33>=30000){lastCompactRead33=Date.now();const w=M.monday(today());ranges(w,M.day(w,6));await read();return;}if(goalsAck54!==q.revision)await acknowledgeGoals54(q.revision);return}
+   if(compactEntry33){lastCompactRead33=Date.now();const w=M.monday(today());ranges(w,M.day(w,6));}const recalc=page==='remuneraciones'&&R5.prepareGoalRefresh?.();R4.refreshBatch?.();await read();if(recalc&&page==='remuneraciones')await R5.finishGoalRefresh?.(recalc);note('Metas consultadas desde V5 · revisión '+(goalsSeen53??'sin verificar')+'.');if(goalReceiptError54)note('Metas consultadas; recepción pendiente: '+goalReceiptError54,true);
   }catch(e){note('No se pudo actualizar metas V5: '+e.message,true);try{parent.MarcR6?.childNotice?.(window,'No se pudo actualizar metas V5: '+e.message,true)}catch{}}finally{checkingGoals54=false}
  }
  setInterval(()=>void refreshGoals54(),15000);window.addEventListener('online',()=>void refreshGoals54(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshGoals54(true)});window.addEventListener('focus',()=>void refreshGoals54(true));

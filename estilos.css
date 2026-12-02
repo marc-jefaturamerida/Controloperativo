@@ -7,3 +7,34 @@
 
 /* R5 */
 .r5-summary{background:#eff5f8;padding:18px;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.r5-summary strong{font-size:clamp(25px,5vw,40px);color:#103b53;font-variant-numeric:tabular-nums}.r5-summary span{font-weight:650}.r5-result .scroll{max-height:520px}.edit-table textarea{min-width:235px;width:100%;resize:vertical;font-family:ui-monospace,monospace;font-size:12px;padding:7px;border:1px solid #cddce5;border-radius:6px}.edit-table textarea:invalid{border-color:#b42318}.r5-result details{margin-top:12px}.r5-result table td:last-child{font-variant-numeric:tabular-nums}@media(max-width:650px){.r5-summary{display:grid}.r5-result .scroll{max-height:400px}}
+
+/* Embedded unified shell. The previous standalone bridge remains compatible. */
+html.unified-r6,html.unified-r6 body{background:transparent;min-height:0;height:auto;overflow:visible}html.unified-r6 body>header,html.unified-r6 body>footer{display:none}html.unified-r6 main{padding:0;max-width:none;margin:0;min-width:0}html.unified-r6 #notice{font-size:12px;margin:0 0 12px}html.unified-r6 #nav{margin:0 0 12px;gap:6px}html.unified-r6 #nav button{border:1px solid #dce5e8;border-radius:8px}html.unified-r6 #nav button.active{background:#087c79;border-color:#087c79;color:white}html.unified-r6 .panel{box-shadow:0 3px 10px #103b5308;border-color:#dce5e8;border-radius:12px}html.unified-r6 .metric{background:white;border-color:#dce5e8;border-radius:10px}html.unified-r6 .metric strong{color:#103b53}html.unified-r6 .cards{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}html.unified-r6 h2{color:#103b53}html.unified-r6 .scroll{overscroll-behavior-x:contain}html.unified-r6 button:focus-visible{outline-color:#087c79}
+@media(max-width:600px){html.unified-r6 .cards{grid-template-columns:repeat(2,minmax(0,1fr))}html.unified-r6 .fields{grid-template-columns:repeat(2,minmax(0,1fr))}html.unified-r6 button{min-height:40px}html.unified-r6 input,html.unified-r6 select{font-size:16px}html.unified-r6 .metric{padding:10px}}
+
+/* R27: el desplazamiento vertical de Calculadoras pertenece a la pantalla principal. */
+html.unified-r6.r6-single-scroll,html.unified-r6.r6-single-scroll body{height:auto;min-height:0;overflow:hidden;}
+html.unified-r6.r6-single-scroll main{display:flow-root;overflow:visible;height:auto;min-height:0;padding-bottom:4px;}
+html.unified-r6.r6-single-scroll .scroll{height:auto!important;max-height:none!important;overflow-x:auto;overflow-y:hidden;overscroll-behavior-y:auto;scrollbar-gutter:auto;}
+html.unified-r6.r6-single-scroll .scroll th,html.unified-r6.r6-single-scroll .quality-table tr:last-child td{top:auto;bottom:auto;}
+
+/* V5: tablas y paneles integrados crecen con el contenido; conservar el scroll horizontal. */
+html.unified-r6.r6-single-scroll .edit-table,html.unified-r6.r6-single-scroll .panel>details .scroll,html.unified-r6.r6-single-scroll .r5-result .scroll{max-height:none!important;height:auto!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-y:auto;scrollbar-gutter:auto}
+html.unified-r6.r6-single-scroll .edit-table th,html.unified-r6.r6-single-scroll .panel>details .scroll th{position:static;top:auto}
+html.unified-r6.r6-single-scroll pre{max-height:none!important;overflow:visible!important;white-space:pre-wrap;overflow-wrap:anywhere}
+html.unified-r6 #nav[hidden]{display:none!important}
+.v5-admin-tabs .toolbar{flex-wrap:wrap;gap:8px}.v5-admin-tabs .toolbar button{white-space:normal}
+
+/* V5.1: un único desplazamiento vertical en el marco integrado. */
+html.unified-r6.r6-single-scroll,html.unified-r6.r6-single-scroll body{overflow:hidden!important;height:auto!important;min-height:0!important;max-height:none!important;}
+html.unified-r6.r6-single-scroll main,html.unified-r6.r6-single-scroll #workspace,html.unified-r6.r6-single-scroll #content{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;}
+html.unified-r6.r6-single-scroll .scroll,html.unified-r6.r6-single-scroll .edit-table,html.unified-r6.r6-single-scroll .r5-result .scroll,html.unified-r6.r6-single-scroll .panel>details .scroll{height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;}
+
+/* V5.11 theme tokens from the operational shell. */
+html[data-marc-theme42]{color:var(--theme-text42);background:var(--theme-surface42);--navy:var(--theme-navy42);--teal:var(--theme-accent42);--line:var(--theme-line42);accent-color:var(--teal)}
+html.unified-r6[data-marc-theme42],html.unified-r6[data-marc-theme42] body{background:transparent}
+html[data-marc-theme42] .r5-summary{background:var(--theme-soft42)}
+html[data-marc-theme42] .r5-summary strong,html.unified-r6[data-marc-theme42] .metric strong,html.unified-r6[data-marc-theme42] h2{color:var(--navy)}
+html.unified-r6[data-marc-theme42] #nav button.active{background:var(--teal);border-color:var(--teal)}
+html[data-marc-theme42] :is(button,input,select,.edit-table):focus-visible{outline-color:var(--teal)}
+html.unified-r6[data-marc-theme42] .panel{border-color:var(--line)}

@@ -1,0 +1,6 @@
+MARC V5.11 — Temas globales (PWA r42)
+1. Antes de publicar, en Supabase SQL Editor ejecutar 01_AMPLIAR_TEMAS.sql. Si falla, no publicar todavía; ejecutar 00_DIAGNOSTICO.sql y enviar resultado. La migración es condicional, no fue ejecutada en producción.
+2. Subir los archivos y carpetas de aplicación a la raíz de Controloperativo, conservando pwa/v3-r41 y versiones anteriores. Los archivos SQL y este LEEME son de instalación, no es necesario publicarlos.
+3. Abrir MARC con Internet y aceptar la actualización PWA. Comprobar V5.11 al pie. En Administración > Ajustes operativos > Colores globales seleccionar y guardar un tema. Verificar otro perfil y otra computadora/celular, y el módulo integrado de mediciones. No cambiar manualmente el tema en cada dispositivo.
+4. Las cuatro opciones originales se conservan. No se cambian permisos, reglas comerciales ni datos operativos. La versión previa no conoce los nuevos identificadores: actualizar los dispositivos antes de seleccionar un tema nuevo.
+Pruebas locales: 32 comprobaciones CSS (16 temas x escritorio/móvil) con Chromium, tokens de CSS de mediciones y 27 hashes PWA correctos. No se pudo abrir el sitio local completo por política del navegador del entorno; no se verificó el RPC, el cambio entre equipos, ni la propagación del iframe en una sesión real.

@@ -22,25 +22,133 @@
   return v;
  }
  let pending=false, operationGeneration=0;
+ // V5.10-RC3. Ruta asistida transaccional para usuarios y sucursales; demás tipos conservan sus RPC.
+ // Un efecto sin identidad explícita nunca se convierte en una mutación.
+ const supportedTypes=new Set([...Object.values(types),...catalogTypes]);
+ function dependencyItem(dep,owner,roots,rootType){
+  if(!dep||typeof dep.id!=='string'||!dep.id.trim()||!supportedTypes.has(dep.tipo))return null;
+  if(!['administrador','supervisor'].includes(owner?.rol)||adminOnly.has(dep.tipo)&&owner.rol!=='administrador')return null;
+  if(dep.tipo===rootType&&roots.some(x=>x.id===dep.id))return null;
+  // No inferir identificadores, estados, roles ni revisiones de una etiqueta.
+  return {id:dep.id,revision:dep.revision??dep.version??null,etiqueta:dep.etiqueta,accion:'papelera'};
+ }
+ const previewRPC=type=>catalogTypes.has(type)?'marc_catalogo_eliminacion_previa_510':'marc_eliminacion_previa_510';
+ const applyRPC=type=>catalogTypes.has(type)?'marc_catalogo_eliminacion_aplicar_2113':'marc_eliminacion_aplicar_2113';
+ async function getPreview(type,action,items,owner){return validPreview(await rpc(previewRPC(type),{p_tipo:type,p_accion:action,p_items:items.map(({id,revision})=>({id,revision}))},owner),items);}
+ async function applyPreview(type,preview,motive,confirmation,owner,backup=null){
+  const name=backup?(catalogTypes.has(type)?'marc_catalogo_eliminacion_aplicar_510':'marc_eliminacion_aplicar_510'):applyRPC(type);
+  const args={p_token:preview.token,p_motivo:motive||null,p_confirmacion:confirmation};
+  if(backup){args.p_window=backup.window;args.p_efectos=backup.effects;}
+  const res=await rpc(name,args,owner);
+  const expected=new Set(preview.permitidos.map(x=>x.id));
+  if(res?.ok!==true||!Array.isArray(res.afectados)||res.afectados.length!==expected.size||new Set(res.afectados).size!==expected.size||res.afectados.some(id=>!expected.has(id)))throw Error('Resultado no confirmado. Consulta la bitácora antes de reintentar.');
+  return res;
+ }
  async function confirmDelete(type,items,refresh){
   if(pending||busy||offline7||!navigator.onLine||!profile||!items.length)return;
-  if(!['administrador','supervisor'].includes(profile.rol)||(adminOnly.has(type)&&profile.rol!=='administrador')){msg('appMsg','Acceso no autorizado.',true);return;}
+  if(!supportedTypes.has(type)||!['administrador','supervisor'].includes(profile.rol)||(adminOnly.has(type)&&profile.rol!=='administrador')){msg('appMsg','Acceso no autorizado.',true);return;}
   if(items.some(x=>!x.id)||new Set(items.map(x=>x.id)).size!==items.length){msg('appMsg','Selección inválida.',true);return;}
   if(items.length>2000){msg('appMsg','Selecciona como máximo 2000 elementos por operación.',true);return;}
-  const owner=profile;const actions=new Set(items.map(x=>x.accion));if(actions.size!==1){msg('appMsg','Selecciona únicamente elementos activos o únicamente elementos de Papelera.',true);return;}
-  const action=items[0].accion;if(!['papelera','definitiva'].includes(action)){msg('appMsg','Acción inválida.',true);return;}pending=true;const generation=++operationGeneration;
-  let d;
+  const owner=profile,actions=new Set(items.map(x=>x.accion));
+  if(actions.size!==1){msg('appMsg','Selecciona únicamente elementos activos o únicamente elementos de Papelera.',true);return;}
+  const action=items[0].accion;if(!['papelera','definitiva'].includes(action)){msg('appMsg','Acción inválida.',true);return;}
+  pending=true;const generation=++operationGeneration;let d,sending=false,changed=false,uncertain=false;
+  const current=()=>profile===owner&&generation===operationGeneration&&!!d?.isConnected;
+  const available=()=>current()&&!sending&&!busy&&!offline7&&navigator.onLine&&!uncertain;
+  function list(parent,heading,entries){if(!entries.length)return;parent.append(create('h3',heading));const ul=create('ul');for(const r of entries)ul.append(create('li',[r.tipo,r.etiqueta,r.accion,r.motivo].filter(Boolean).join(' · ')));parent.append(ul);}
+  async function closeRefresh(){if(changed&&profile===owner){try{await refresh();}catch(e){msg('appMsg','Actualiza la lista: '+fail(e),true);}}}
   try{
-   const preview=validPreview(await rpc(catalogTypes.has(type)?'marc_catalogo_eliminacion_previa_2113':'marc_eliminacion_previa_2113',{p_tipo:type,p_accion:action,p_items:items.map(({id,revision})=>({id,revision}))},owner),items);
+   const initial=await getPreview(type,action,items,owner);
    if(profile!==owner||generation!==operationGeneration)return;
-   d=create('dialog',null,'marc-del-dialog');const title=create('h2',action==='definitiva'?'Eliminación definitiva':'Enviar a Papelera');const info=create('p',`${items.length} seleccionados · ${preview.permitidos.length} permitidos · ${preview.bloqueados.length} bloqueados`);d.append(title,info);
-   for(const [heading,entries] of [['Se eliminarán',preview.permitidos],['Bloqueados',preview.bloqueados],['Dependencias y otros efectos',preview.dependencias]]){if(!entries.length)continue;d.append(create('h3',heading));const ul=create('ul');for(const r of entries)ul.append(create('li',[r.tipo,r.etiqueta,r.accion,r.motivo].filter(Boolean).join(' · ')));d.append(ul);}
-   const form=create('form');const motive=create('textarea');motive.maxLength=2000;motive.placeholder='Motivo opcional';motive.setAttribute('aria-label','Motivo opcional');form.append(motive);
-   const typed=items.length>1;const phrase=create('input');phrase.autocomplete='off';phrase.setAttribute('aria-label','Escribe ELIMINAR');if(typed){form.append(create('p','Escribe ELIMINAR para confirmar.'),phrase);}
-   const error=create('p');error.setAttribute('role','alert');const controls=create('div',null,'toolbar');const cancel=button('Cancelar',()=>d.close());const apply=button(action==='definitiva'?'Eliminar definitivamente':'Enviar a Papelera',()=>{},'btn marc-del-danger');apply.type='submit';
-   let used=false;const update=()=>apply.disabled=used||!preview.permitidos.length||(typed&&phrase.value!=='ELIMINAR');phrase.oninput=update;update();controls.append(cancel,apply);form.append(error,controls);d.append(form);document.body.append(d);d.addEventListener('close',()=>{d.remove();if(generation===operationGeneration)pending=false;},{once:true});d.showModal(); cancel.focus();
-   let sending=false;d.addEventListener('cancel',e=>{if(sending)e.preventDefault();});
-   form.onsubmit=async e=>{e.preventDefault();if(sending||used||apply.disabled||profile!==owner||generation!==operationGeneration||busy||offline7||!navigator.onLine)return;used=true;sending=true;apply.disabled=cancel.disabled=true;busy=true;try{const res=await rpc(catalogTypes.has(type)?'marc_catalogo_eliminacion_aplicar_2113':'marc_eliminacion_aplicar_2113',{p_token:preview.token,p_motivo:motive.value.trim()||null,p_confirmacion:typed?phrase.value:null},owner);const expected=new Set(preview.permitidos.map(x=>x.id));if(res?.ok!==true||!Array.isArray(res.afectados)||res.afectados.length!==expected.size||new Set(res.afectados).size!==expected.size||res.afectados.some(id=>!expected.has(id)))throw Error('Resultado no confirmado. Revisa la bitácora antes de reintentar.');d.close();if(profile===owner){busy=false;await refresh();toast('Operación confirmada: '+res.afectados.length+' elementos.');}}catch(e){if(d.isConnected)error.textContent=fail(e)+' · Consulta nuevamente la lista antes de reintentar.';else if(profile===owner)msg('appMsg',fail(e),true);}finally{busy=false;sending=false;cancel.disabled=false;/* no reintentar un token de resultado incierto */}};
+   d=create('dialog',null,'marc-del-dialog');document.body.append(d);
+   d.addEventListener('close',()=>{d.remove();if(generation===operationGeneration)pending=false;void closeRefresh();},{once:true});
+   d.addEventListener('cancel',e=>{if(sending)e.preventDefault();});
+  async function assisted(rootPreview){
+   if(!available()||owner.rol!=='administrador'||items.length!==1||action!=='papelera'||!['usuario','sucursal'].includes(type))return;
+   sending=true;busy=true;d.replaceChildren(create('p','Consultando dependencias reales…'));
+   let plan;
+   try{plan=await rpc('marc_asistida_previa_510',{p_tipo:type,p_id:items[0].id,p_revision:items[0].revision??null},owner);
+    if(!plan||plan.id!==items[0].id||plan.tipo!==type||typeof plan.token!=='string'||!Array.isArray(plan.dependencias)||!Array.isArray(plan.bloqueos)||plan.dependencias.length>500||new Set(plan.dependencias.map(x=>x.key)).size!==plan.dependencias.length)throw Error('Plan asistido no válido.');
+    for(const x of plan.dependencias){if(!x||!['usuario','inventario','tarjeta'].includes(x.tipo)||typeof x.id!=='string'||x.key!==x.tipo+':'+x.id||typeof x.etiqueta!=='string'||!Array.isArray(x.acciones)||!x.acciones.length||x.acciones.some(a=>!['papelera','reasignar','transferir'].includes(a))||x.destinos!=null&&!Array.isArray(x.destinos))throw Error('Dependencia no reconocida.');}
+   }catch(e){if(current())d.replaceChildren(create('h2','Eliminación asistida no disponible'),create('p',fail(e)),button('Volver',()=>{if(available())render(rootPreview);}),button('Cerrar',()=>{if(!sending)d.close();}));return;}
+   finally{sending=false;busy=false;}
+   if(!current())return;
+   d.replaceChildren(create('h2','Resolver dependencias'),create('p',plan.etiqueta+' · '+plan.dependencias.length+' dependencias'),create('p',plan.conservados||'Se conserva el historial.','marc-dep-note'));
+   list(d,'Bloqueos protegidos',plan.bloqueos.map(x=>({motivo:String(x)})));
+   const form=create('form'),chosen=[],labels={papelera:'Enviar a Papelera',reasignar:'Reasignar a responsable',transferir:'Transferir a sucursal'};
+   const groups=new Map();
+   for(const dep of plan.dependencias){
+    if(!groups.has(dep.tipo)){const g=create('details',null,'marc-dep-group');g.open=true;g.append(create('summary',dep.tipo));groups.set(dep.tipo,g);form.append(g);}
+    const row=create('div',null,'marc-dep-row');row.append(create('strong',dep.etiqueta));if(dep.efecto)row.append(create('small',dep.efecto));if(dep.filas!=null)row.append(create('small',`${dep.filas} filas vinculadas quedarán conservadas con el inventario en Papelera.`));
+    const sel=create('select');sel.setAttribute('aria-label','Acción para '+dep.etiqueta);const none=create('option','Selecciona acción');none.value='';sel.append(none);for(const a of dep.acciones){const opt=create('option',labels[a]);opt.value=a;sel.append(opt);}
+    const dest=create('select');dest.setAttribute('aria-label','Destino para '+dep.etiqueta);const noDest=create('option','Selecciona destino');noDest.value='';dest.append(noDest);for(const z of dep.destinos||[]){const opt=create('option',z.nombre);opt.value=z.id;dest.append(opt);}dest.hidden=true;row.append(sel,dest);groups.get(dep.tipo).append(row);chosen.push({dep,sel,dest});
+    sel.onchange=()=>{dest.hidden=!['reasignar','transferir'].includes(sel.value);dest.value='';update();};dest.onchange=()=>update();
+   }
+   const mass=button('Marcar envío a Papelera donde sea posible',()=>{for(const x of chosen)if(x.dep.acciones.includes('papelera')){x.sel.value='papelera';x.dest.hidden=true;x.dest.value='';}update();});form.append(mass);
+   const motive=create('textarea');motive.maxLength=450;motive.placeholder='Motivo obligatorio';motive.setAttribute('aria-label','Motivo obligatorio');
+   const sync=create('input');sync.type='checkbox';const syncLabel=create('label');syncLabel.append(sync,document.createTextNode(' Confirmo que las capturas de origen están sincronizadas y el destino fue revisado.'));
+   const phrase=create('input');phrase.autocomplete='off';phrase.setAttribute('aria-label','Escribe ELIMINAR');
+   const err=create('p');err.setAttribute('role','alert');const cancel=button('Volver',()=>{if(!sending)render(rootPreview);});const close=button('Cerrar',()=>{if(!sending)d.close();});const submit=button('Resolver y enviar a Papelera',()=>{},'btn marc-del-danger');submit.type='submit';
+   form.append(motive,syncLabel,create('p','Escribe ELIMINAR. Todas las acciones y el elemento principal se ejecutan juntos; si una falla, se revierte la operación.'),phrase,err,cancel,close,submit);d.append(form);
+   let used=false;const needsSync=()=>chosen.some(x=>['reasignar','transferir'].includes(x.sel.value));
+   function update(){syncLabel.hidden=!needsSync();submit.disabled=used||sending||uncertain||plan.bloqueos.length>0||!chosen.length||chosen.some(x=>!x.dep.acciones.includes(x.sel.value)||!x.dest.hidden&&!x.dest.value)||needsSync()&&!sync.checked||!motive.value.trim()||phrase.value!=='ELIMINAR';cancel.disabled=close.disabled=sending;mass.disabled=sending;}
+   motive.oninput=phrase.oninput=sync.onchange=update;update();
+   form.onsubmit=async e=>{e.preventDefault();if(!available()||used||submit.disabled)return;used=true;sending=true;busy=true;update();try{
+    const res=await rpc('marc_asistida_aplicar_510',{p_token:plan.token,p_acciones:chosen.map(x=>({key:x.dep.key,accion:x.sel.value,destino:x.dest.hidden?null:x.dest.value})),p_motivo:motive.value.trim(),p_confirmacion:phrase.value,p_sincronizacion_confirmada:sync.checked},owner);
+    if(res?.ok!==true||res.id!==plan.id||res.dependencias!==chosen.length||res.accion!=='papelera')throw Error('Resultado no confirmado. Consulta la bitácora.');changed=true;if(current()){sending=false;busy=false;toast('Elemento principal y dependencias resueltos.');d.close();}
+   }catch(e){uncertain=true;changed=true;if(current())err.textContent=fail(e)+' · Cierra y consulta la lista y la bitácora antes de reintentar.';}finally{sending=false;busy=false;if(current())update();}};
+  }
+   function render(preview){
+    if(!current())return;d.replaceChildren();
+    const title=create('h2',action==='definitiva'?'Eliminación definitiva':'Enviar a Papelera');d.append(title,create('p',`${items.length} seleccionados · ${preview.permitidos.length} permitidos · ${preview.bloqueados.length} bloqueados`));
+    if(changed)d.append(create('p','Se enviaron dependencias a Papelera en operaciones independientes. No se eliminó automáticamente el elemento principal.','marc-dep-note'));
+    list(d,'Se eliminarán',preview.permitidos);list(d,'Bloqueados',preview.bloqueados);
+    if(action==='papelera'&&owner.rol==='administrador'&&items.length===1&&['usuario','sucursal'].includes(type)&&preview.bloqueados.length)d.append(button('Resolver dependencias en conjunto',()=>assisted(preview),'btn primary'));
+    const hasDeps=preview.dependencias.length>0;
+    const identityPurge=action==='definitiva'&&['usuario','sucursal'].includes(type);
+    const needsBackup=action==='definitiva'&&hasDeps&&!identityPurge;
+    if(identityPurge)d.append(create('p','La eliminación definitiva de identidades permanece protegida: el respaldo actual no incluye Auth ni el motor comercial V5.','marc-dep-note'));
+    const effectChecks=[];
+    const detail=create('section');
+    if(hasDeps){
+     d.append(create('h3',`Dependencias y efectos (${preview.dependencias.length})`));
+     d.append(create('p',action==='definitiva'?'Revisa cada efecto. Las acciones de purga autorizadas por el servidor forman un conjunto indivisible; si no aceptas alguna, cancela. Se exige un respaldo protegido vigente.':'Consulta las dependencias identificadas por el servidor. Solo las que tienen identidad inequívoca pueden consultarse individualmente; no se ejecuta una cascada automática.','marc-dep-note'));
+     const groups=new Map();for(const dep of preview.dependencias){if(!groups.has(dep.tipo))groups.set(dep.tipo,[]);groups.get(dep.tipo).push(dep);}
+     for(const [kind,deps] of groups){const group=create('details',null,'marc-dep-group');group.open=true;group.append(create('summary',`${kind} (${deps.length})`));for(const dep of deps){const row=create('div',null,'marc-dep-row');row.append(create('strong',dep.etiqueta),create('p',[dep.accion,dep.motivo].filter(Boolean).join(' · ')));if(needsBackup){const check=create('input');check.type='checkbox';check.setAttribute('aria-label','Aceptar efecto '+dep.etiqueta);const lab=create('label');lab.append(check,document.createTextNode(' Acepto este efecto'));row.append(lab);effectChecks.push({dep,check});}const target=dependencyItem(dep,owner,items,type);if(action==='papelera'&&target){row.append(button('Consultar envío a Papelera',()=>inspect(dep.tipo,target,preview,[])));}else row.append(create('small',action==='definitiva'?'Efecto definido por el servidor; no es una eliminación individual adicional.':'Sin identidad o permiso verificable para actuar desde aquí.'));group.append(row);}d.append(group);}
+     d.append(detail);
+    }
+    const form=create('form');const motive=create('textarea');motive.maxLength=2000;motive.placeholder='Motivo opcional';motive.setAttribute('aria-label','Motivo opcional');form.append(motive);
+    const typed=items.length>1||hasDeps;const phrase=create('input');phrase.autocomplete='off';phrase.setAttribute('aria-label','Escribe ELIMINAR');if(typed)form.append(create('p','Escribe ELIMINAR para confirmar.'),phrase);
+    const acknowledge=create('input');acknowledge.type='checkbox';if(hasDeps&&action==='papelera'&&!preview.bloqueados.length){const lab=create('label');lab.append(acknowledge,document.createTextNode(' He revisado todos los efectos informados por el servidor.'));form.append(lab);}
+    const backupCode=create('input');backupCode.autocomplete='off';backupCode.setAttribute('aria-label','Código de respaldo protegido');const validCode=()=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(backupCode.value.trim());
+    if(needsBackup){form.append(create('p','Genera y conserva un respaldo protegido desde Administración. Copia maintenance_window del manifest.json del ZIP generado. Si eres supervisor, solicita el código a un administrador; no necesitas recibir el archivo. Vigencia máxima: 10 minutos, sin cambios en los datos respaldados.'),backupCode);const all=button('Aceptar todos los efectos informados',()=>{for(const x of effectChecks)x.check.checked=true;update();});form.append(all);const lab=create('label');lab.append(acknowledge,document.createTextNode(' Confirmo que Administración conserva el ZIP de respaldo verificado.'));form.append(lab);}
+    const error=create('p');error.setAttribute('role','alert');const controls=create('div',null,'toolbar');const cancel=button('Cerrar',()=>{if(!sending)d.close();});const apply=button(action==='definitiva'?'Eliminar definitivamente':'Enviar elemento principal a Papelera',()=>{},'btn marc-del-danger');apply.type='submit';
+    const blockedByDeps=identityPurge||hasDeps&&preview.bloqueados.length>0||!!preview.proteccion;
+    let used=false,inspecting=false;const update=()=>{apply.disabled=used||sending||inspecting||uncertain||blockedByDeps||!preview.permitidos.length||(typed&&phrase.value!=='ELIMINAR')||(hasDeps&&!acknowledge.checked)||(needsBackup&&(!validCode()||effectChecks.some(x=>!x.check.checked)));cancel.disabled=sending;};phrase.oninput=acknowledge.onchange=backupCode.oninput=update;for(const x of effectChecks)x.check.onchange=update;update();
+    if(blockedByDeps)form.append(create('p',preview.proteccion||'El elemento principal no se puede eliminar mientras existan dependencias bloqueantes o protecciones de identidad.','marc-dep-note'));
+    controls.append(cancel,apply);form.append(error,controls);d.append(form);
+    async function inspect(depType,target,rootPreview,path){
+     if(!available())return;inspecting=true;update();detail.replaceChildren(create('p','Consultando dependencia…'));sending=true;busy=true;update();
+     try{
+      const key=depType+':'+target.id;if(path.includes(key)||path.length>=20)throw Error('Dependencia circular o profundidad no verificable.');
+      const pv=await getPreview(depType,'papelera',[target],owner);if(!current())return;
+      detail.replaceChildren(create('h3','Revisión individual: '+target.etiqueta));list(detail,'Permitidos',pv.permitidos);list(detail,'Bloqueados',pv.bloqueados);list(detail,'Dependencias de este elemento',pv.dependencias);
+      detail.append(create('p','Esta consulta no modifica datos. Solo se puede enviar a Papelera una dependencia sin efectos adicionales, con autorización independiente. No es una operación conjunta.','marc-dep-note'));
+      const back=button('Volver al elemento principal',()=>{if(available())render(rootPreview);});detail.append(back);
+      if(pv.dependencias.length){for(const dep of pv.dependencias){const next=dependencyItem(dep,owner,items,type);if(!next||path.includes(dep.tipo+':'+next.id)||key===dep.tipo+':'+next.id)continue;detail.append(button('Consultar: '+dep.etiqueta,()=>{inspecting=false;void inspect(dep.tipo,next,rootPreview,[...path,key]);}));}}
+      if(pv.permitidos.length===1&&!pv.bloqueados.length&&!pv.dependencias.length){const input=create('input');input.autocomplete='off';input.setAttribute('aria-label','Escribe ELIMINAR DEPENDENCIA');const err=create('p');err.setAttribute('role','alert');const del=button('Enviar solo esta dependencia a Papelera',async()=>{
+       if(!available()||del.disabled||input.value!=='ELIMINAR DEPENDENCIA')return;
+       del.disabled=true;input.disabled=true;sending=true;busy=true;update();
+       try{await applyPreview(depType,pv,null,null,owner);changed=true;if(!current())return;const fresh=await getPreview(type,action,items,owner);if(current()){busy=false;sending=false;render(fresh);}}
+       catch(e){uncertain=true;changed=true;if(current()){err.textContent=fail(e)+' · Cierra y actualiza antes de continuar.';update();}}
+       finally{busy=false;sending=false;if(current()){for(const b of d.querySelectorAll('button'))if(b.textContent==='Cerrar')b.disabled=false;}}
+      },'btn marc-del-danger');del.disabled=true;input.oninput=()=>del.disabled=input.value!=='ELIMINAR DEPENDENCIA'||uncertain;detail.append(create('p','Escribe ELIMINAR DEPENDENCIA para confirmar esta acción separada.'),input,del,err);}
+     }catch(e){if(current())detail.replaceChildren(create('p',fail(e)),button('Volver',()=>{if(available())render(rootPreview);}));}
+     finally{sending=false;busy=false;if(current())update();}
+    }
+    form.onsubmit=async e=>{e.preventDefault();if(!available()||used||apply.disabled)return;used=true;sending=true;busy=true;update();try{const res=await applyPreview(type,preview,motive.value.trim(),typed?phrase.value:null,owner,needsBackup?{window:backupCode.value.trim().toLowerCase(),effects:preview.dependencias}:null);changed=true;if(current()){busy=false;sending=false;toast('Operación confirmada: '+res.afectados.length+' elementos.');d.close();}}catch(e){uncertain=true;changed=true;if(current())error.textContent=fail(e)+' · Consulta nuevamente la lista antes de reintentar.';}finally{busy=false;sending=false;if(current())update();}};
+   }
+   render(initial);d.showModal();
   }catch(e){if(d?.isConnected)d.remove();if(generation===operationGeneration)pending=false;if(profile===owner&&generation===operationGeneration)msg('appMsg','Eliminación no disponible: '+fail(e),true);}
  }
  function descriptor(type,data,label,forced){return {id:(forced==='definitiva'&&type==='equivalencia'?String(data.id??''):keyOf(data,type)),revision:catalogTypes.has(type)?(data.version??data.revision??data.actualizado_en??data.updated_at??data.creado_en??null):(data.version??data.actualizado_en??null),etiqueta:String(label||keyOf(data,type)),accion:forced||(data.eliminado_en||data.retirado_en||data.state==='papelera'||data.config?.deleted_at?'definitiva':'papelera')};}

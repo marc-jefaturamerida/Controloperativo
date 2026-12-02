@@ -22,7 +22,7 @@
   return v;
  }
  let pending=false, operationGeneration=0;
- // V5.10-RC3. Ruta asistida transaccional para usuarios y sucursales; demás tipos conservan sus RPC.
+ // V5.10. Ruta asistida transaccional para usuarios y sucursales; demás tipos conservan sus RPC.
  // Un efecto sin identidad explícita nunca se convierte en una mutación.
  const supportedTypes=new Set([...Object.values(types),...catalogTypes]);
  function dependencyItem(dep,owner,roots,rootType){
@@ -55,7 +55,11 @@
   pending=true;const generation=++operationGeneration;let d,sending=false,changed=false,uncertain=false;
   const current=()=>profile===owner&&generation===operationGeneration&&!!d?.isConnected;
   const available=()=>current()&&!sending&&!busy&&!offline7&&navigator.onLine&&!uncertain;
-  function list(parent,heading,entries){if(!entries.length)return;parent.append(create('h3',heading));const ul=create('ul');for(const r of entries)ul.append(create('li',[r.tipo,r.etiqueta,r.accion,r.motivo].filter(Boolean).join(' · ')));parent.append(ul);}
+  const typeNames={usuario:'Usuarios',sucursal:'Sucursales',tarjeta:'Tarjetas',inventario:'Inventarios',registro:'Registros',incidencia:'Incidencias',fila:'Filas',aviso:'Avisos',taller:'Talleres',pregunta:'Preguntas',meta:'Metas',equivalencia:'Equivalencias',alias:'Alias',enlace:'Enlaces'};
+  const typeName=k=>typeNames[k]||k;
+  function header(title,subtitle,step){const h=create('header',null,'marc-dep-header');h.append(create('p',step,'marc-dep-kicker'),create('h2',title),create('p',subtitle,'marc-dep-subtitle'));return h;}
+  function metric(label,value){const m=create('div',null,'marc-dep-metric'),n=create('strong',String(value));m.append(n,create('small',label));return {m,n};}
+  function list(parent,heading,entries){if(!entries.length)return;const card=create('div',null,'marc-dep-list'+(/Bloque/.test(heading)?' marc-dep-blocked':''));card.append(create('h3',heading+' · '+entries.length));const ul=create('ul');for(const r of entries)ul.append(create('li',[r.tipo?typeName(r.tipo):'',r.etiqueta,r.accion,r.motivo].filter(Boolean).join(' · ')));card.append(ul);parent.append(card);}
   async function closeRefresh(){if(changed&&profile===owner){try{await refresh();}catch(e){msg('appMsg','Actualiza la lista: '+fail(e),true);}}}
   try{
    const initial=await getPreview(type,action,items,owner);
@@ -73,25 +77,42 @@
    }catch(e){if(current())d.replaceChildren(create('h2','Eliminación asistida no disponible'),create('p',fail(e)),button('Volver',()=>{if(available())render(rootPreview);}),button('Cerrar',()=>{if(!sending)d.close();}));return;}
    finally{sending=false;busy=false;}
    if(!current())return;
-   d.replaceChildren(create('h2','Resolver dependencias'),create('p',plan.etiqueta+' · '+plan.dependencias.length+' dependencias'),create('p',plan.conservados||'Se conserva el historial.','marc-dep-note'));
+   const total=plan.dependencias.length;
+   const progress=metric('Configuradas',0),remaining=metric('Pendientes',total),blocked=metric('Bloqueos',plan.bloqueos.length),stats=create('div',null,'marc-dep-stats');stats.append(progress.m,remaining.m,blocked.m);
+   const progressBar=create('progress');progressBar.max=Math.max(1,total);progressBar.value=0;progressBar.setAttribute('aria-label','Progreso de resolución');
+   const progressText=create('p','0 de '+total+' dependencias configuradas','marc-dep-subtitle');progressText.setAttribute('aria-live','polite');
+   const overview=create('div',null,'marc-dep-overview');overview.append(stats,progressBar,progressText);
+   d.replaceChildren(header('Resolver dependencias',plan.etiqueta,'Eliminación asistida / 2 de 2'),overview,create('p',plan.conservados||'Se conserva el historial.','marc-dep-note'));
    list(d,'Bloqueos protegidos',plan.bloqueos.map(x=>({motivo:String(x)})));
    const form=create('form'),chosen=[],labels={papelera:'Enviar a Papelera',reasignar:'Reasignar a responsable',transferir:'Transferir a sucursal'};
-   const groups=new Map();
+   form.className='marc-dep-form';
+   const groups=new Map(),groupCounts=new Map();
+   const tools=create('div',null,'marc-dep-tools');const search=create('input');search.type='search';search.placeholder='Buscar por nombre o folio';search.setAttribute('aria-label','Buscar dependencias');const pendingOnly=create('input');pendingOnly.type='checkbox';const pendingLabel=create('label',null,'marc-dep-check');pendingLabel.append(pendingOnly,document.createTextNode(' Solo pendientes'));tools.append(search,pendingLabel);form.append(tools);
+   const empty=create('p','No hay dependencias que coincidan con el filtro.','marc-dep-subtitle');empty.hidden=true;form.append(empty);
    for(const dep of plan.dependencias){
-    if(!groups.has(dep.tipo)){const g=create('details',null,'marc-dep-group');g.open=true;g.append(create('summary',dep.tipo));groups.set(dep.tipo,g);form.append(g);}
-    const row=create('div',null,'marc-dep-row');row.append(create('strong',dep.etiqueta));if(dep.efecto)row.append(create('small',dep.efecto));if(dep.filas!=null)row.append(create('small',`${dep.filas} filas vinculadas quedarán conservadas con el inventario en Papelera.`));
+    if(!groups.has(dep.tipo)){const g=create('details',null,'marc-dep-group');g.open=true;const summary=create('summary'),label=create('span',typeName(dep.tipo)),count=create('span','0 / 0','marc-dep-group-count');summary.append(label,count);g.append(summary);groups.set(dep.tipo,g);groupCounts.set(dep.tipo,count);form.append(g);}
+    const row=create('div',null,'marc-dep-row marc-dep-choice'),info=create('div',null,'marc-dep-info'),status=create('span','Pendiente','marc-dep-state');info.append(create('strong',dep.etiqueta),status);if(dep.efecto)info.append(create('small',dep.efecto));if(dep.filas!=null)info.append(create('small',`${dep.filas} filas vinculadas quedarán conservadas con el inventario en Papelera.`));row.append(info);
     const sel=create('select');sel.setAttribute('aria-label','Acción para '+dep.etiqueta);const none=create('option','Selecciona acción');none.value='';sel.append(none);for(const a of dep.acciones){const opt=create('option',labels[a]);opt.value=a;sel.append(opt);}
-    const dest=create('select');dest.setAttribute('aria-label','Destino para '+dep.etiqueta);const noDest=create('option','Selecciona destino');noDest.value='';dest.append(noDest);for(const z of dep.destinos||[]){const opt=create('option',z.nombre);opt.value=z.id;dest.append(opt);}dest.hidden=true;row.append(sel,dest);groups.get(dep.tipo).append(row);chosen.push({dep,sel,dest});
+    const dest=create('select');dest.setAttribute('aria-label','Destino para '+dep.etiqueta);const noDest=create('option','Selecciona destino');noDest.value='';dest.append(noDest);for(const z of dep.destinos||[]){const opt=create('option',z.nombre);opt.value=z.id;dest.append(opt);}dest.hidden=true;const options=create('div',null,'marc-dep-options');options.append(sel,dest);row.append(options);groups.get(dep.tipo).append(row);chosen.push({dep,sel,dest,row,status});
     sel.onchange=()=>{dest.hidden=!['reasignar','transferir'].includes(sel.value);dest.value='';update();};dest.onchange=()=>update();
    }
-   const mass=button('Marcar envío a Papelera donde sea posible',()=>{for(const x of chosen)if(x.dep.acciones.includes('papelera')){x.sel.value='papelera';x.dest.hidden=true;x.dest.value='';}update();});form.append(mass);
+   const mass=button('Marcar envío a Papelera donde sea posible',()=>{for(const x of chosen)if(!x.sel.value&&x.dep.acciones.includes('papelera')){x.sel.value='papelera';x.dest.hidden=true;x.dest.value='';}update();});const reset=button('Limpiar acciones',()=>{for(const x of chosen){x.sel.value='';x.dest.value='';x.dest.hidden=true;}sync.checked=false;update();});const bulk=create('div',null,'marc-dep-bulk');bulk.append(mass,reset,create('small','El envío masivo solo completa acciones sin elegir, incluso si están ocultas por el filtro. No cambia las reasignaciones ni transferencias elegidas.'));form.append(bulk);
    const motive=create('textarea');motive.maxLength=450;motive.placeholder='Motivo obligatorio';motive.setAttribute('aria-label','Motivo obligatorio');
-   const sync=create('input');sync.type='checkbox';const syncLabel=create('label');syncLabel.append(sync,document.createTextNode(' Confirmo que las capturas de origen están sincronizadas y el destino fue revisado.'));
+   const sync=create('input');sync.type='checkbox';sync.setAttribute('aria-label','Confirmar sincronización y destinos');const syncLabel=create('label');syncLabel.append(sync,document.createTextNode(' Confirmo que las capturas de origen están sincronizadas y el destino fue revisado.'));
    const phrase=create('input');phrase.autocomplete='off';phrase.setAttribute('aria-label','Escribe ELIMINAR');
    const err=create('p');err.setAttribute('role','alert');const cancel=button('Volver',()=>{if(!sending)render(rootPreview);});const close=button('Cerrar',()=>{if(!sending)d.close();});const submit=button('Resolver y enviar a Papelera',()=>{},'btn marc-del-danger');submit.type='submit';
-   form.append(motive,syncLabel,create('p','Escribe ELIMINAR. Todas las acciones y el elemento principal se ejecutan juntos; si una falla, se revierte la operación.'),phrase,err,cancel,close,submit);d.append(form);
+   const review=create('div',null,'marc-dep-confirm'),breakdown=create('p','','marc-dep-subtitle');review.append(create('h3','Resumen y confirmación'),breakdown,create('p','Todas las acciones y el elemento principal se ejecutan juntos; si una falla, se revierte la operación.','marc-dep-note'),create('p','Motivo de la operación','marc-dep-field-label'),motive,syncLabel,create('p','Escribe ELIMINAR para confirmar.','marc-dep-field-label'),phrase,err);form.append(review);const footer=create('div',null,'marc-dep-footer'),footerStatus=create('p','','marc-dep-footer-status');footerStatus.setAttribute('aria-live','polite');const actions=create('div',null,'marc-dep-actions');actions.append(cancel,close,submit);footer.append(footerStatus,actions);form.append(footer);d.append(form);
    let used=false;const needsSync=()=>chosen.some(x=>['reasignar','transferir'].includes(x.sel.value));
-   function update(){syncLabel.hidden=!needsSync();submit.disabled=used||sending||uncertain||plan.bloqueos.length>0||!chosen.length||chosen.some(x=>!x.dep.acciones.includes(x.sel.value)||!x.dest.hidden&&!x.dest.value)||needsSync()&&!sync.checked||!motive.value.trim()||phrase.value!=='ELIMINAR';cancel.disabled=close.disabled=sending;mass.disabled=sending;}
+   const resolved=x=>x.dep.acciones.includes(x.sel.value)&&(x.dest.hidden||!!x.dest.value);
+   function update(){
+    let done=0,visible=0;const q=search.value.trim().toLocaleLowerCase(),counts={papelera:0,reasignar:0,transferir:0};
+    for(const [kind,g] of groups){const rows=chosen.filter(x=>x.dep.tipo===kind);let groupDone=0,groupVisible=0;for(const x of rows){const ok=resolved(x);if(ok){done++;groupDone++;counts[x.sel.value]++;}x.status.textContent=ok?'Configurada':x.sel.value?'Falta destino':'Pendiente';x.status.className='marc-dep-state'+(ok?' is-ready':'');x.row.hidden=!!(pendingOnly.checked&&ok||q&&!([x.dep.etiqueta,typeName(kind),x.dep.efecto||''].join(' ').toLocaleLowerCase().includes(q)));if(!x.row.hidden){visible++;groupVisible++;}x.sel.disabled=x.dest.disabled=sending||uncertain;}g.hidden=!groupVisible;groupCounts.get(kind).textContent=groupDone+' / '+rows.length;if(q||pendingOnly.checked)g.open=true;}
+    empty.hidden=visible>0;progress.n.textContent=String(done);remaining.n.textContent=String(total-done);progressBar.value=done;progressText.textContent=done+' de '+total+' dependencias configuradas';
+    breakdown.textContent='Elemento principal + '+counts.papelera+' a Papelera · '+counts.reasignar+' reasignadas · '+counts.transferir+' transferidas (acciones configuradas).';
+    syncLabel.hidden=!needsSync();submit.disabled=used||sending||uncertain||plan.bloqueos.length>0||!chosen.length||chosen.some(x=>!resolved(x))||needsSync()&&!sync.checked||!motive.value.trim()||phrase.value!=='ELIMINAR';cancel.disabled=close.disabled=sending;mass.disabled=reset.disabled=sending||uncertain;
+    footerStatus.textContent=sending?'Procesando la operación…':uncertain?'Resultado no confirmado. Cierra y revisa la bitácora.':plan.bloqueos.length?'Existen bloqueos protegidos. No se puede continuar.':done!==total?'Configura las '+(total-done)+' dependencias pendientes.':needsSync()&&!sync.checked?'Confirma la sincronización y los destinos.':!motive.value.trim()?'Indica el motivo de la operación.':phrase.value!=='ELIMINAR'?'Escribe ELIMINAR para habilitar la confirmación.':'Listo para confirmar. No se han aplicado cambios.';
+   }
+   search.oninput=pendingOnly.onchange=update;
    motive.oninput=phrase.oninput=sync.onchange=update;update();
    form.onsubmit=async e=>{e.preventDefault();if(!available()||used||submit.disabled)return;used=true;sending=true;busy=true;update();try{
     const res=await rpc('marc_asistida_aplicar_510',{p_token:plan.token,p_acciones:chosen.map(x=>({key:x.dep.key,accion:x.sel.value,destino:x.dest.hidden?null:x.dest.value})),p_motivo:motive.value.trim(),p_confirmacion:phrase.value,p_sincronizacion_confirmada:sync.checked},owner);
@@ -100,10 +121,10 @@
   }
    function render(preview){
     if(!current())return;d.replaceChildren();
-    const title=create('h2',action==='definitiva'?'Eliminación definitiva':'Enviar a Papelera');d.append(title,create('p',`${items.length} seleccionados · ${preview.permitidos.length} permitidos · ${preview.bloqueados.length} bloqueados`));
+    const title=action==='definitiva'?'Eliminación definitiva':'Enviar a Papelera';d.append(header(title,typeName(type)+' · '+items.length+' seleccionados','Eliminación asistida / Revisión inicial'));const summary=create('div',null,'marc-dep-stats');summary.append(metric('Seleccionados',items.length).m,metric('Permitidos',preview.permitidos.length).m,metric('Bloqueados',preview.bloqueados.length).m);d.append(summary);
     if(changed)d.append(create('p','Se enviaron dependencias a Papelera en operaciones independientes. No se eliminó automáticamente el elemento principal.','marc-dep-note'));
     list(d,'Se eliminarán',preview.permitidos);list(d,'Bloqueados',preview.bloqueados);
-    if(action==='papelera'&&owner.rol==='administrador'&&items.length===1&&['usuario','sucursal'].includes(type)&&preview.bloqueados.length)d.append(button('Resolver dependencias en conjunto',()=>assisted(preview),'btn primary'));
+    if(action==='papelera'&&owner.rol==='administrador'&&items.length===1&&['usuario','sucursal'].includes(type)&&preview.bloqueados.length){const callout=create('div',null,'marc-dep-callout');callout.append(create('h3','¿Hay elementos vinculados?'),create('p','Consulta las acciones autorizadas para cada dependencia y resuélvelas junto con el elemento principal.'),button('Resolver dependencias en conjunto',()=>assisted(preview),'btn primary'));d.append(callout);}
     const hasDeps=preview.dependencias.length>0;
     const identityPurge=action==='definitiva'&&['usuario','sucursal'].includes(type);
     const needsBackup=action==='definitiva'&&hasDeps&&!identityPurge;
@@ -114,10 +135,10 @@
      d.append(create('h3',`Dependencias y efectos (${preview.dependencias.length})`));
      d.append(create('p',action==='definitiva'?'Revisa cada efecto. Las acciones de purga autorizadas por el servidor forman un conjunto indivisible; si no aceptas alguna, cancela. Se exige un respaldo protegido vigente.':'Consulta las dependencias identificadas por el servidor. Solo las que tienen identidad inequívoca pueden consultarse individualmente; no se ejecuta una cascada automática.','marc-dep-note'));
      const groups=new Map();for(const dep of preview.dependencias){if(!groups.has(dep.tipo))groups.set(dep.tipo,[]);groups.get(dep.tipo).push(dep);}
-     for(const [kind,deps] of groups){const group=create('details',null,'marc-dep-group');group.open=true;group.append(create('summary',`${kind} (${deps.length})`));for(const dep of deps){const row=create('div',null,'marc-dep-row');row.append(create('strong',dep.etiqueta),create('p',[dep.accion,dep.motivo].filter(Boolean).join(' · ')));if(needsBackup){const check=create('input');check.type='checkbox';check.setAttribute('aria-label','Aceptar efecto '+dep.etiqueta);const lab=create('label');lab.append(check,document.createTextNode(' Acepto este efecto'));row.append(lab);effectChecks.push({dep,check});}const target=dependencyItem(dep,owner,items,type);if(action==='papelera'&&target){row.append(button('Consultar envío a Papelera',()=>inspect(dep.tipo,target,preview,[])));}else row.append(create('small',action==='definitiva'?'Efecto definido por el servidor; no es una eliminación individual adicional.':'Sin identidad o permiso verificable para actuar desde aquí.'));group.append(row);}d.append(group);}
+     for(const [kind,deps] of groups){const group=create('details',null,'marc-dep-group');group.open=true;group.append(create('summary',`${typeName(kind)} (${deps.length})`));for(const dep of deps){const row=create('div',null,'marc-dep-row');row.append(create('strong',dep.etiqueta),create('p',[dep.accion,dep.motivo].filter(Boolean).join(' · ')));if(needsBackup){const check=create('input');check.type='checkbox';check.setAttribute('aria-label','Aceptar efecto '+dep.etiqueta);const lab=create('label');lab.append(check,document.createTextNode(' Acepto este efecto'));row.append(lab);effectChecks.push({dep,check});}const target=dependencyItem(dep,owner,items,type);if(action==='papelera'&&target){row.append(button('Consultar envío a Papelera',()=>inspect(dep.tipo,target,preview,[])));}else row.append(create('small',action==='definitiva'?'Efecto definido por el servidor; no es una eliminación individual adicional.':'Sin identidad o permiso verificable para actuar desde aquí.'));group.append(row);}d.append(group);}
      d.append(detail);
     }
-    const form=create('form');const motive=create('textarea');motive.maxLength=2000;motive.placeholder='Motivo opcional';motive.setAttribute('aria-label','Motivo opcional');form.append(motive);
+    const form=create('form');form.className='marc-dep-confirm';form.append(create('h3','Confirmación de la operación'));const motive=create('textarea');motive.maxLength=2000;motive.placeholder='Motivo opcional';motive.setAttribute('aria-label','Motivo opcional');form.append(motive);
     const typed=items.length>1||hasDeps;const phrase=create('input');phrase.autocomplete='off';phrase.setAttribute('aria-label','Escribe ELIMINAR');if(typed)form.append(create('p','Escribe ELIMINAR para confirmar.'),phrase);
     const acknowledge=create('input');acknowledge.type='checkbox';if(hasDeps&&action==='papelera'&&!preview.bloqueados.length){const lab=create('label');lab.append(acknowledge,document.createTextNode(' He revisado todos los efectos informados por el servidor.'));form.append(lab);}
     const backupCode=create('input');backupCode.autocomplete='off';backupCode.setAttribute('aria-label','Código de respaldo protegido');const validCode=()=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(backupCode.value.trim());
@@ -126,7 +147,7 @@
     const blockedByDeps=identityPurge||hasDeps&&preview.bloqueados.length>0||!!preview.proteccion;
     let used=false,inspecting=false;const update=()=>{apply.disabled=used||sending||inspecting||uncertain||blockedByDeps||!preview.permitidos.length||(typed&&phrase.value!=='ELIMINAR')||(hasDeps&&!acknowledge.checked)||(needsBackup&&(!validCode()||effectChecks.some(x=>!x.check.checked)));cancel.disabled=sending;};phrase.oninput=acknowledge.onchange=backupCode.oninput=update;for(const x of effectChecks)x.check.onchange=update;update();
     if(blockedByDeps)form.append(create('p',preview.proteccion||'El elemento principal no se puede eliminar mientras existan dependencias bloqueantes o protecciones de identidad.','marc-dep-note'));
-    controls.append(cancel,apply);form.append(error,controls);d.append(form);
+    controls.className='marc-dep-actions';controls.append(cancel,apply);const footer=create('div',null,'marc-dep-footer');footer.append(error,controls);form.append(footer);d.append(form);
     async function inspect(depType,target,rootPreview,path){
      if(!available())return;inspecting=true;update();detail.replaceChildren(create('p','Consultando dependencia…'));sending=true;busy=true;update();
      try{

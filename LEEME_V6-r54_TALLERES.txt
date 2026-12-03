@@ -1,0 +1,22 @@
+MARC V6 · r54 — Últimas respuestas / documentos de capacitación
+Base: ZIP Controloperativo-main (10), revisión r53, commit 3e369a976ebc4007bb75a78e1a940bc2076ba093.
+
+INSTALACIÓN EN DOS PASOS
+1. En Supabase del proyecto Controloperativo, SQL Editor, ejecutar supabase/migrations/202612030054_talleres_respuestas_admin.sql. Es una función de consulta por intento cerrado, exclusiva de administración con sesión válida; no modifica datos. Si falta una tabla o control requerido, detener y compartir el error. No se ha ejecutado contra la base de producción.
+2. Descomprimir el paquete de actualización sobre la raíz del repositorio (sobrescribir index.html, talleres-140.js, sw.js y pwa-release.json; añadir sw-v3-r54.js y la carpeta pwa/v3-r54). Conservar las revisiones anteriores. Subir todos los cambios juntos a GitHub Pages. Abrir la aplicación en línea y comprobar el pie MARC V6 · r54.
+
+VALIDACIÓN EN PRODUCCIÓN
+- Administrador > Talleres admin > Últimas respuestas. Comparar filas con Resultados. Los intentos en curso no aparecen. Los intentos cerrados no aprobados se consultan, pero no emiten documentos.
+- Tocar una fila: verificar pregunta, respuesta elegida y resultado con un intento real conocido. Si la estructura histórica no coincide con los formatos reconocidos, se muestra el dato original en la sección técnica y un aviso; no se usa el banco actual para inventar respuestas.
+- Abrir un intento aprobado y descargar el PDF de dos páginas (certificado y constancia), o cada documento por separado en Detalles. Verificar folio basado en ID del intento y calificación vigente. Cambiar temporalmente el tema global y verificar que ambos PDF adopten sus colores; el logo conserva azul y naranja.
+- Comprobar que una sesión no administradora no puede acceder a la nueva consulta RPC (debe fallar con permiso denegado).
+
+DECISIONES
+- Se genera un PDF de dos hojas carta para evitar bloqueos de múltiples descargas; existen descargas individuales. Certificado y constancia de uso interno, sin firma falsa, folio basado en UUID. Firma física en la constancia, y línea de firma del coordinador en ambos. No se alteran los reconocimientos automáticos existentes ni el certificado de descarga propia de los usuarios. Se exige resultado aprobado vigente, ciclo aprobado, sin cancelación ni papelera; se bloquean certificados revocados sin uno vigente.
+- Fecha de finalización cuando está disponible; en su defecto, fecha de inicio. Nombre y taller se toman de la consulta existente; cuando no hay nombre histórico del taller, se usa el título devuelto por el servidor.
+- El ZIP no contiene la definición SQL completa de Talleres 140 ni acceso a Supabase vivo. Por eso la consulta adicional usa el registro histórico de un intento, y el formato de las preguntas/respuestas debe contrastarse con un intento real. No se han aplicado cambios a producción.
+
+PRUEBAS LOCALES
+- node --check: JS y trabajadores sin errores de sintaxis.
+- Verificación SHA-256/SRI de 28 recursos de la revisión.
+- Chromium, con RPC simulado: lista ordenada, omisión de intento abierto, apertura por fila, respuestas elegidas/correctas, descarga PDF de 2 páginas carta, bloqueo de intento reprobado. No sustituye pruebas en Supabase real.

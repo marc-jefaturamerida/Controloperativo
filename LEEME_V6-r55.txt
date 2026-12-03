@@ -1,0 +1,18 @@
+MARC V6 · r55 — Recuperación de acceso
+Base: paquete r54 entregado previamente. No contiene SQL nuevo.
+
+INSTALACIÓN
+1. Descomprimir en la raíz de Controloperativo, conservando todos los archivos anteriores.
+2. Subir todos los cambios de una sola vez; esperar que GitHub Pages publique el despliegue.
+3. Abrir https://marc-jefaturamerida.github.io/Controloperativo/acceso-r55.html en Chrome. Esta entrada no pasa por la navegación fijada por el service worker anterior, pero utiliza el mismo origen, autenticación y almacenamiento.
+4. Comprobar el pie MARC V6 · r55; si no conecta, compartir captura del código de diagnóstico. Verificar después la dirección principal y la actualización PWA.
+
+CAMBIOS
+- Módulos locales integrados en el HTML verificado, sin cambiar su código (incluido Talleres r54). No requieren peticiones individuales para arrancar.
+- Carga no bloqueante de Supabase JS con límite de 15 segundos; diagnóstico de verificación tras 20 segundos y reintento manual. Una verificación tardía puede completarse normalmente; no se concede acceso sin comprobar permisos.
+- Los errores de arranque se muestran mediante códigos sin mostrar credenciales. No se limpia IndexedDB, no se elimina el almacenamiento local ni se fuerza la revocación de sesiones.
+- No se cambian reglas de autenticación, acreditación, permisos ni SQL. Si aún no se ejecutó el SQL de r54, esa función administrativa seguirá pendiente; no es requisito para probar acceso.
+- Se conserva la caché verificada inmediatamente anterior y no se alteran las colas offline.
+
+LIMITACIONES
+El paquete no repara una indisponibilidad de GitHub Pages/red. Si no carga la entrada alternativa, comprobar el despliegue y el acceso HTTP. No se pudo verificar autenticación real de producción. Se requieren pruebas de inicio, sincronización y Talleres tras publicar. No borrar datos ni desinstalar la PWA.

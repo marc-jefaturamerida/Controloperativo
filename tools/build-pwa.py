@@ -9,7 +9,7 @@ current=root/'pwa-release.json'
 if current.exists() and n<=json.loads(current.read_text(encoding="utf-8"))['sequence']: parser.error("Usar una versión mayor que la publicada")
 if (root/'pwa'/f'v3-r{n}').exists() or (root/f'sw-v3-r{n}.js').exists(): parser.error("La versión ya existe; no modificar snapshots inmutables")
 p=root/'index.html';html=p.read_text(encoding="utf-8");html=re.sub(r'(<meta name="marc-release" content=")\d+("\s*>)',rf'\g<1>{n}\2',html)
-html=re.sub(r'Control operativo · V3-r\d+',f'Control operativo · V3-r{n}',html)
+html=re.sub(r'Control operativo · (?:V3-r\d+|V5\.11\.1 · Centro de mando|MARC V6 · r\d+)',f'Control operativo · MARC V6 · r{n}' if n>=44 else f'Control operativo · V3-r{n}',html)
 files={'index.html','manifest.webmanifest','icon-192.png','icon-512.png','logo-marc.png'}
 def script(m):
  name=m.group(1).split('?')[0];files.add(name);digest=base64.b64encode(hashlib.sha256((root/name).read_bytes()).digest()).decode();return f'<script src="pwa/v3-r{n}/{name}" integrity="sha256-{digest}">'

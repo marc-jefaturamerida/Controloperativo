@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=50, BRIDGE=true;
+const RELEASE=51, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -14,7 +14,7 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "edd6ba4f66ebbb9dbac44d4dc1df5b6dfe1aa57da101f76ee5d35629521bb48c",
+ "index.html": "f544646e9098bc5c4117a7c4de9e744b56c60f8734c4e212ff99bd2fc028987f",
  "integracion-r6.js": "30fd11eb0582b6197bef6b343bbce60834cb8944d191af482bc6c3f42f95a202",
  "jefatura-21.js": "5372c0dfdf71d8ff82fc3ff338bbc8aef95ce03905f78aad635b07bb2e5d6591",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
@@ -23,12 +23,12 @@ const FILES={
  "periodos-v41.js": "3f002a89f3e6737703a022d30aa925b3e6076e0d8802e6afbe1a456f1e6328c5",
  "physical-local-140.js": "64f34fbd1599bcc1f011d68694a97756cb59269d6fa51e55e0c233c80a1b2034",
  "push-140.js": "9e0e34c9e6accc09544e7be55c6716e32b95bed8ad764c2828369b8ca90ec439",
- "pwa-update-v3-r8.js": "ca42b4bd49cabb61ec05567b79cada6110607b0409b6340545f8fde1f8c2e08d",
+ "pwa-update-v3-r8.js": "fd74b10812363f84e444ce37529a336f4e54fd0e66b82baaed835cd453321c22",
  "record-import-20.js": "62c1aade32309dcdc7f87fa2210ca75d35f27aeb54a0943a9109629e48386a70",
  "record-import-ui-20.js": "15ef07948e7d9ceb3ae1773f1b4f120503e04fc29cc099f442d62af1f13899fb",
  "reporte-coord35.js": "c66e684c5e9e7bf64d9e6aee5a133bcac79e131695c503f2b70939ef7550ca40",
  "reporte-hoy-217.js": "ebd76d62eae574d39a5782c86e04815842888a632498320db4597d10417aa47a",
- "seguimiento-v6.js": "2b737afddb727832e610a5bd2ac103543e7142fb935be097ef439c06f2199a46",
+ "seguimiento-v6.js": "39a49cd28ef1e10d24fa8bb3cf43c6fd596316281485e19fb1b9afe2d8b4866e",
  "stock-import-130.js": "17a313e7e3c5230ffa958fa61ba4d315df0c37e7624d24471aa87bca314931cb",
  "stock-import-ui-130.js": "603b3935985c9da36354b3ffcc8f27d2deb14f625b6363fc96e5ba060dd1fd46",
  "talleres-140.js": "c41b1b338205563dda3c30ee6bd98ddb27940042f99b5f29ad7294ca62c871b4",

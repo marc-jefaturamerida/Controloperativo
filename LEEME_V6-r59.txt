@@ -1,0 +1,10 @@
+MARC V6 r59 — Expediente semanal: objetivos y alcance automático
+
+Requiere r58 con SQL de permisos instalado. No requiere SQL nuevo. Agrega/sustituye los archivos del ZIP y publica juntos. No borres las versiones previas.
+
+- Metas de trámites y ventas: motor comercial R6, semana elegida, ID operativo individual o sucursal del supervisor. Respeta la meta explícita del módulo y la agregación que resuelve el motor si no hay meta explícita. Sin meta verificable, campo vacío. Metas porcentuales: esquema vigente cuando es verificable.
+- Cumplimiento del reporte y alcance de cada integrante = obtenido / requerido * 100, sin tope; meta ausente o cero: sin cálculo. Se recalcula al editar los valores. Resultado histórico anterior permanece editable.
+- Campos de cantidad y porcentaje con teclado numérico/decimal. Campos mixtos, nombres y observaciones conservan teclado normal. Escribir porcentajes sin el signo %.
+- Expedientes existentes mantienen los requerimientos guardados. El botón Actualizar requerimientos desde Objetivos permite actualizar metas verificables con confirmación; no cambia resultados ni la consulta original. Filas antiguas del equipo sin identificación única conservan sus valores.
+- No se modifican objetivos, registros, comisiones, permisos ni diseño del PDF.
+- Validación local: metas individuales, módulo explícito, suma de metas, ausencia de esquema, alcance superior a 100%, meta cero o ausente y resultado cero. Pendiente validar en Supabase y en teclado real de Android/iPhone.

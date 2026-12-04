@@ -1,0 +1,5 @@
+MARC V6 r58 — Expediente semanal: perfiles activos y jerarquía
+
+Requiere r57 y su migración SQL ya instalada. Ejecutar primero supabase/migrations/202612030058_expediente_permisos.sql en Supabase. Sustituir archivos coincidentes y agregar pwa/v3-r58. Publicar juntos. No borrar versiones anteriores.
+
+Coordinador: promotores y supervisores activos de todos los módulos. Supervisor: solo promotores activos de su módulo. Promotor: sin acceso. La RPC verifica actor activo, sesión, sujeto activo y jerarquía en directorio, consulta y guardado. Las consultas históricas se conservan, pero no se accede mientras el sujeto esté inactivo. No se altera el PDF ni los datos operativos. Validación de producción pendiente.

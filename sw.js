@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=64, BRIDGE=true;
+const RELEASE=65, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -8,16 +8,16 @@ const FILES={
  "avisos-150.js": "3043ae2218ef1632e491866449b19d5a2fa3a79b366f567a20bc27caa1cc7290",
  "comisiones-r23.js": "def9a789676a38c9f78aa18139c2d7df908f87b2b9639b5968fe97cdba8afa50",
  "contribucion-v3.js": "47484b22eab961dd3540a6895846b52eff8aa9deae187ac335bb804ec8e950f5",
- "coord-motor35.js": "ed58c1013f2bae5667eaf6ea33b834c4a540a0b5cfe10d24933ae46f05ecfcfd",
+ "coord-motor35.js": "864a435014558d037b1664d685c21c172c4645303c83d12448ec94eb5fb642bd",
  "eliminacion-2113.js": "51493d45a4d1cbcb713b83fce2e39330a9b9c92341e77b5037a498b0e4e12a76",
  "enlaces-216.js": "51fb2bf6fa8aa32043cd10c0dc64e5108fc26e3bcd06450d959393004dacaad1",
  "expediente-r56.js": "23c54154471f19b67857c4921ef88d5822168909d2c5cf740c8667fa006ad367",
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "b7af1201f02bfbb0bcae03ba107740182b6e2549c94b0ad80ddae47955ad9ece",
- "integracion-r6.js": "2aa85374922b3fcd0ae2e72b0a9e0eabc1ea03a2abbff864800c06f0c3c76209",
- "jefatura-21.js": "5372c0dfdf71d8ff82fc3ff338bbc8aef95ce03905f78aad635b07bb2e5d6591",
+ "index.html": "a4443e5e59b8c515137646873e69c43448aa60aa73af1753ea2daedd66c22309",
+ "integracion-r6.js": "4fcb82b0565a6b202eebd990993aa639d3cb513d9b28ca4427897918d773b8af",
+ "jefatura-21.js": "f247cd8b5a6a8d0459686592703a6e5fd8b5a4e318a2050c28a4a13c079443e0",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
  "manifest.webmanifest": "987238e9c728612297742ac31cce4505745ffac15c840bb7673e3591eb8caab9",
  "manuales-r13.js": "46e38929b0d63a0436996e10a6cecbb4426c336530fe926b666de0e1c109e14a",
@@ -27,8 +27,9 @@ const FILES={
  "pwa-update-v3-r8.js": "fd74b10812363f84e444ce37529a336f4e54fd0e66b82baaed835cd453321c22",
  "record-import-20.js": "62c1aade32309dcdc7f87fa2210ca75d35f27aeb54a0943a9109629e48386a70",
  "record-import-ui-20.js": "15ef07948e7d9ceb3ae1773f1b4f120503e04fc29cc099f442d62af1f13899fb",
- "reporte-coord35.js": "c66e684c5e9e7bf64d9e6aee5a133bcac79e131695c503f2b70939ef7550ca40",
- "reporte-hoy-217.js": "ebd76d62eae574d39a5782c86e04815842888a632498320db4597d10417aa47a",
+ "reporte-coord35.js": "6e41a1319c084189b5670862005e7097f14bb5f152e9843146629612f522b44e",
+ "reporte-hoy-217.js": "583f7eaab132902942e56afbd498d8ebec4a0efee531727cd3bb5855a2916dc1",
+ "reportes-r65.js": "e19d32d6634842b1bd62fd6f5da09130149f7328f37136146cce724bd658dca8",
  "seguimiento-v6.js": "ee86b4944aaff08623222e60957671065acf10188cd01b544f76b295a3311add",
  "stock-import-130.js": "17a313e7e3c5230ffa958fa61ba4d315df0c37e7624d24471aa87bca314931cb",
  "stock-import-ui-130.js": "603b3935985c9da36354b3ffcc8f27d2deb14f625b6363fc96e5ba060dd1fd46",

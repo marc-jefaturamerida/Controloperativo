@@ -46,7 +46,26 @@ function metricLines(s){const lines=[];for(const id of s.visible){if(['registros
  return lines;
 }
 function quantity(label,n,target){return `${label}: ${numeric(n)?fmt(n):'No disponible'} de ${fmt(target)} (alcance: ${pct(ratio(n,target))})`;}
-function accumulated(c,d,w,human){const block=(label,s)=>[label,'',quantity('Trámites',s.counts.tr,s.goals.registros),quantity('Ventas',s.counts.sales,s.goals.ventas),`Ventas faltantes: ${numeric(s.goals.ventas)&&numeric(s.counts.sales)?fmt(Math.max(0,Math.ceil(s.goals.ventas-s.counts.sales))):'No disponible'}`,'',...(s.visible.includes('regular')?[`Regulares: ${s.counts.regular}`]:[]),...(s.visible.includes('garantizada')?[`Garantizadas: ${s.counts.guaranteed}`]:[]),...metricLines(s),...(s.versions.includes(null)?['Hay fechas sin esquema publicado: indicadores no verificables.']:[])].join('\n');return [`MÓDULO: *${c.b.nombre.toUpperCase()}*`,`Productos: *${c.product}*`,'',block(`ACUMULADO DEL DÍA · ${human(c.today)}`,d),'',block(`ACUMULADO DE LA SEMANA · ${human(c.start)} al ${human(c.end)}`,w)].join('\n');}
+// r66: formato breve histórico del portapapeles; conserva las mediciones R6.
+function accumulated(c,d,w,human){
+ const number=v=>numeric(v)?fmt(v):'—';
+ const percent=v=>numeric(v)?v.toLocaleString('es-MX',{maximumFractionDigits:1})+'%':'—';
+ const roundedRatio=(n,den)=>numeric(n)&&numeric(den)?(den>0?Math.round(n/den*100)+'%':n===0?'0%':'—'):'—';
+ const required=m=>numeric(m?.d)&&numeric(m?.target)?Math.ceil(m.d*m.target/100):null;
+ const block=(label,s,weekly)=>{
+  const a=s.counts, m=s.total, dental=m?.dental, cero=m?.cero;
+  const lines=[label,'',`*Fecha*: ${human(c.today)}`,`*Ventas*: ${number(a.sales)}${weekly?' de '+number(s.full.ventas):''}`,`*Calidad*: ${percent(m?.quality?.actual)}`,''];
+  const add=(id,name,value,den=null,rate=null)=>{if(!s.visible.includes(id))return;lines.push(`${name}: ${number(value)}${weekly&&id!=='dinamica'?' de '+number(den)+' ('+rate+')':''}`);};
+  add('regular','Regulares',a.regular,a.sales,roundedRatio(a.regular,a.sales));
+  add('garantizada','Garantizadas',a.guaranteed,a.sales,roundedRatio(a.guaranteed,a.sales));
+  const dentalN=dental?.n??a.dental,ceroN=cero?.n??a.cero, dentalGoal=required(dental),ceroGoal=required(cero);
+  add('dental','Plan dental',dentalN,dentalGoal,roundedRatio(dentalN,dentalGoal));
+  add('cero','Plan cero',ceroN,ceroGoal,roundedRatio(ceroN,cero?.d));
+  add('dinamica','Dinámica',a.dynamic);
+  return lines.join('\n');
+ };
+ return [`MÓDULO: *${c.b.nombre.toUpperCase()}*`,'',block('ACUMULADO DEL DÍA',d,false),'',block(`ACUMULADO DE LA SEMANA · ${human(c.start)} al ${human(c.end)}`,w,true)].join('\n');
+}
 // Jefatura conserva el universo exacto del RPC filtrado (incluye atribución histórica).
 // Las filas de producción se cruzan por ID con R6; nunca se mezclan metas antiguas.
 function jefSnapshot(report,raw,details,from,to){

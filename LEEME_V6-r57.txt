@@ -1,0 +1,9 @@
+MARC V6 r57 — Expediente semanal
+
+Actualización sobre r56. Sustituya los archivos coincidentes y agregue pwa/v3-r57. Publique juntos. No borre versiones previas. Verifique r57 en el pie de la aplicación; acceso-r57.html sirve para acceder a la actualización.
+
+No requiere SQL nuevo si ya instaló r56. Si aún está en r55, ejecute primero la migración incluida de r56. Se mantiene la misma tabla y RPC de expedientes y se conservan las consultas guardadas.
+
+El PDF no muestra versión. Se ordenan requerido, obtenido, diferencia y anterior. Diferencia = obtenido menos requerido; porcentajes en puntos porcentuales. No se inventan metas no verificables; complete manualmente los campos vacíos. En módulo se agrega requisito editable para cada actividad operativa. Las consultas anteriores conservan sus datos y permiten completar esos requisitos. No se modifican los registros ni remuneraciones.
+
+Validación local con datos ficticios; pendiente comprobar en producción. El expediente sigue fuera del asistente de respaldo/restauración.

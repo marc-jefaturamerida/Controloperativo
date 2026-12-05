@@ -1,0 +1,17 @@
+-- Diagnóstico r70: solo lectura. No devuelve nombres de colaboradores, respuestas, tokens ni secretos.
+WITH funciones AS (
+ SELECT p.oid,p.proname,n.nspname,p.prosecdef,pg_get_function_identity_arguments(p.oid) argumentos
+ FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+ WHERE p.proname LIKE 'marc_onboard70_%' OR (n.nspname='public' AND p.proname='marc_onboard70')
+), muestra AS (
+ SELECT c.id FROM public.marc_taller_cycle_140 c ORDER BY c.available_at DESC LIMIT 200
+), estados AS (
+ SELECT operativo_privado.taller_status_140(id) AS st FROM muestra
+)
+SELECT '01_tablas' seccion, jsonb_build_object('plan_rls',(SELECT relrowsecurity FROM pg_class WHERE oid='operativo_privado.marc_onboard70_plan'::regclass),'asignaciones_rls',(SELECT relrowsecurity FROM pg_class WHERE oid='operativo_privado.marc_onboard70_assign'::regclass),'reglas',(SELECT count(*) FROM operativo_privado.marc_onboard70_plan),'asignaciones',(SELECT count(*) FROM operativo_privado.marc_onboard70_assign),'expedientes',(SELECT count(*) FROM operativo_privado.marc_onboard69_cases),'plan_cliente_select',has_table_privilege('authenticated','operativo_privado.marc_onboard70_plan','SELECT'),'asignaciones_cliente_select',has_table_privilege('authenticated','operativo_privado.marc_onboard70_assign','SELECT')) detalle
+UNION ALL SELECT '02_funciones',coalesce(jsonb_agg(jsonb_build_object('esquema',nspname,'nombre',proname,'args',argumentos,'definer',prosecdef,'anon',has_function_privilege('anon',oid,'EXECUTE'),'authenticated',has_function_privilege('authenticated',oid,'EXECUTE')) ORDER BY nspname,proname),'[]') FROM funciones
+UNION ALL SELECT '03_disparadores',coalesce(jsonb_agg(jsonb_build_object('nombre',tgname,'activo',tgenabled,'tabla',tgrelid::regclass::text) ORDER BY tgname),'[]') FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'marc_onboard70_%'
+UNION ALL SELECT '04_talleres_publicados',coalesce(jsonb_agg(jsonb_build_object('taller',config->>'name','roles',config->'roles','activacion',config->>'activation','restriccion_sucursal',coalesce(jsonb_array_length(config->'branches'),0)>0) ORDER BY config->>'name'),'[]') FROM public.marc_taller_140 WHERE config->>'state'='publicado'
+UNION ALL SELECT '05_aprobaciones_muestra',jsonb_build_object('ciclos_muestra',count(*),'estados_con_approved',count(*) FILTER(WHERE st ? 'approved'),'aprobados',count(*) FILTER(WHERE st->>'approved'='true'),'aprobados_con_fecha',count(*) FILTER(WHERE st->>'approved'='true' AND st->>'approved_at' IS NOT NULL)) FROM estados
+UNION ALL SELECT '06_push',jsonb_build_object('cron',(SELECT coalesce(jsonb_agg(jsonb_build_object('nombre',jobname,'activo',active,'frecuencia',schedule)),'[]') FROM cron.job WHERE jobname='marc-push-140'),'configuracion',(SELECT jsonb_build_object('enabled',enabled,'timezone',timezone,'window_start',window_start,'window_end',window_end) FROM operativo_privado.marc_push_settings_140 WHERE singleton))
+UNION ALL SELECT '07_datos_altas_bajas',jsonb_build_object('promotores_activos',(SELECT count(*) FROM public.promotores WHERE activo),'promotores_activos_con_fecha_alta',(SELECT count(*) FROM public.promotores WHERE activo AND fecha_alta IS NOT NULL),'supervisores_activos',(SELECT count(*) FROM public.perfiles WHERE activo AND rol='supervisor'),'supervisores_con_fecha_creacion',(SELECT count(*) FROM public.perfiles WHERE activo AND rol='supervisor' AND creado_en IS NOT NULL));

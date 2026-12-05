@@ -1,0 +1,32 @@
+MARC V6.1 r70 — capacitación programada, validación de integración
+BASE: paquete r69 RC1, con sus funciones y archivos PWA conservados.
+
+ORDEN DE INSTALACIÓN
+1. En Supabase SQL Editor ejecutar supabase/migrations/202612050070_talleres_programados.sql.
+2. Ejecutar supabase/diagnostics/validacion_onboard70.sql. Exportar CSV y verificar permisos antes de publicar el ZIP.
+3. Solo tras confirmar la validación SQL: descomprimir el ZIP en la raíz del repositorio Controloperativo, sustituir los archivos coincidentes y conservar todos los demás archivos históricos. No subir el ZIP sin descomprimir. No eliminar snapshots anteriores.
+4. Esperar despliegue de GitHub Pages y comprobar r70 en la aplicación.
+
+PRUEBAS CON DATOS DE ENSAYO
+- Coordinador: Gestión > Seguimiento de colaboradores > Programa de capacitación. Crear regla con taller publicado y rol compatible, día 3, plazo 2.
+- Configurar una regla de supervisor con taller compatible.
+- Simulador: día 3, plazo 2 => vencimiento día 5; descanso en día 3 => fecha efectiva día 4 y vence día 6.
+- Abrir expediente de ensayo, Aplicar programa vigente. Repetir para comprobar que no duplica talleres.
+- Comprobar un colaborador de prueba con taller ya aprobado: debe reconocer la aprobación sin nuevo intento/ciclo.
+- Comprobar un colaborador de prueba sin ciclo: se crea invitación nativa si es elegible. Puede emitir el aviso habitual de Talleres.
+- Revisar plazo del seguimiento y comprobar que no altera el vencimiento nativo de un ciclo previo.
+- Supervisor: taller extraordinario para promotor de su módulo. Otro módulo no debe tener acceso. El promotor solo consulta su expediente.
+- Cierre con motivo obligatorio: conservar estado y aprobación histórica; los talleres nativos no se eliminan ni cancelan.
+- Verificar que cuestionarios F02/F04 de voz continúan restringidos. No se modificó su RPC.
+
+ALCANCE / DECISIONES TÉCNICAS
+- Un taller por rol en el programa y uno por expediente; distintos talleres pueden coincidir el mismo día.
+- Las reglas se copian al crear un expediente, o se agregan a un expediente activo por acción expresa de coordinación. Editar o desactivar una regla no altera asignaciones históricas. Los días fuera del periodo del expediente se incorporan tras extender el expediente y aplicar el programa.
+- Se conserva el motor existente. Un ciclo futuro vigente puede adelantarse para el usuario asignado; su fecha límite nativa no cambia. Si no existe ciclo, la invitación usa la configuración nativa; el plazo del seguimiento se guarda por separado. Un ciclo cancelado no se reactiva automáticamente. No cambia el catálogo original.
+- Se reconoce una aprobación válida de cualquier ciclo no cancelado mediante taller_status_140; se debe verificar la fecha approved_at en producción. Los certificados disponibles se identifican para el autor y coordinación; la descarga sigue en Talleres.
+- DESCANSOS: posponer fecha de asignación hasta primer día no registrado como descanso y, desde esa fecha, contar el plazo en días naturales. Si el vencimiento cae en descanso, posponerlo hasta el primer día no registrado como descanso.
+- IMPORTANTE: no se activa todavía el programador de altas/bajas ni el envío de avisos de incorporación. Las invitaciones nativas pueden generar sus avisos habituales. Usar perfiles de ensayo expresamente autorizados.
+- Pendientes de etapa definitiva: cron y envío de notificaciones específicas de seguimiento y capacitación; automatizar alta/baja; integrar indicadores comerciales y PDF completo; verificar compatibilidad del respaldo integral con las nuevas tablas. No hay impacto económico ni bloqueo de operación.
+
+VALIDACIÓN LOCAL
+JavaScript y scripts inline: sintaxis correcta. Estados y simulación: test-onboard70.mjs. Worker e integridad PWA: test-pwa-current.mjs. La primera compilación genérica omitía archivos auxiliares; se conservó el conjunto completo de 31 archivos del snapshot r69 con los cambios r70, y la prueba de corrupción e instalación pasó. El plan de depuración PWA sigue bloqueado por la revisión histórica r68 (SRI); no se eliminó nada. No se ejecutó el SQL en una instancia PostgreSQL local ni contra Supabase: la instalación en Supabase y pruebas por rol siguen pendientes.

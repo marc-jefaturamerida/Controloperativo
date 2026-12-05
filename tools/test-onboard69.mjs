@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const window={};vm.runInNewContext(fs.readFileSync(new URL('../incorporacion-r69.js',import.meta.url),'utf8'),{window});const f=window.MarcOnboard69;
+const t={due:'2026-12-05',effective_due:'2026-12-06'};
+for(const [d,s] of [['2026-12-04','Programado'],['2026-12-05','Pospuesto por descanso'],['2026-12-06','Pendiente'],['2026-12-07','Vencido']])assert.equal(f.taskState(t,d),s);
+assert.equal(f.taskState({...t,answered_at:'x',late:true},'2026-12-07'),'Completado con retraso');
+assert.equal(f.taskState({...t,answered_at:'x',late:false},'2026-12-07'),'Completado');
+assert.equal(f.taskState(t,'2026-12-07',false),'Cerrado sin respuesta');
+assert(f.visible({show_if:{id:'a',equals:'Sí'}},{a:'Sí'},1));assert(!f.visible({show_if:{id:'a',equals:'Sí'}},{a:'No'},1));assert(f.visible({show_if:{days:[1,2]}},{},2));assert(!f.visible({show_if:{days:[1,2]}},{},3));
+console.log('OK: estados de tareas y visibilidad condicional. No prueba Supabase.');

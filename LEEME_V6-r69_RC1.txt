@@ -1,0 +1,17 @@
+MARC V6.1 · r69 — Seguimiento de colaboradores (RC1 PILOTO)
+Base: ZIP Controloperativo-main (45), release 68. Paquete incremental, sin eliminación de archivos.
+
+INSTALACIÓN (preferentemente en entorno de pruebas)
+1. Respalda el repositorio y la base de datos. No publiques aún los archivos web.
+2. Ejecuta en SQL Editor la migración supabase/migrations/202612050069_integracion_colaboradores_rc1.sql completa. Es transaccional; si falla, no continúes. Requiere operativo_privado, perfiles, sucursales y las funciones de sesión y mantenimiento existentes.
+3. Ejecuta supabase/diagnostics/validacion_onboard69.sql. Esperado: RPC autenticada true, anónima false; cinco tablas con RLS true y lectura/escritura directa false; cuatro formularios; cero expedientes en una instalación nueva. Comprueba los resultados.
+4. Copia todos los archivos del ZIP respetando las carpetas en la raíz de Controloperativo. No borres los snapshots ni workers anteriores. Publica juntos. Comprueba pwa-release.json sequence 69, actualiza y verifica el pie r69.
+5. En la navegación, abre Integración / Seguimiento de colaboradores. Con coordinación abre Administración, revisa el calendario de supervisores (provisional) y usa el simulador. Selecciona solo cuentas de prueba antes de crear un expediente piloto real. Para probar un F03/F04, usa un calendario piloto con día 1; el calendario normal permite responder al día 2. No cambies calendarios reales sin comprobarlos.
+6. Prueba: supervisor de la sucursal ve F de evaluación del promotor, otro supervisor de sucursal distinta no ve el expediente; promotor ve exclusivamente su voz, coordinación ve ambos; comprobar llamadas RPC directas con credenciales de cada rol, que no se puedan modificar respuestas, que registrar un descanso pospone y que los compromisos se conservan. No utilizar información personal real hasta verificar seguridad.
+
+ALCANCE
+- Cuatro formularios nuevos, cualitativos, editables, con preguntas condicionales y versiones congeladas por tarea. Calendarios y horas configurables; inicio manual piloto, expediente persistente, refuerzos, alertas visibles a coordinación, descansos explícitos, evaluaciones extraordinarias, cierre y extensión manual, aclaraciones. Simulación sin guardar. El servidor usa America/Merida.
+- Los supervisores heredan acceso por sucursal actual del promotor; no se asigna un supervisor individual si hay varios en la misma sucursal. Solo coordinación puede programar una voz extraordinaria. No se importan respuestas de Google Forms. Inicio manual hoy o futuro.
+- La inactividad impide responder y requiere confirmar cierre para persistirlo; la baja automática definitiva está pendiente. No se interpreta una inactivación temporal como baja definitiva sin verificar el flujo real. Las aclaraciones se permiten durante seguimiento activo.
+- No se activan cron, push real, altas automáticas, importación de métricas comerciales, ni exportación PDF. Pendientes fase definitiva y pruebas en servidor. El calendario de supervisor usa temporalmente los mismos días del promotor, pendiente de aprobación. Sin impacto económico.
+- Validación local: sintaxis JS y scripts inline, estados de tareas y preguntas condicionales, actualización PWA en Node. SQL no ejecutado en Supabase; roles y UI de dispositivo real no verificados. La herramienta histórica prune-pwa.py bloquea limpieza por snapshots previos inline sin SRI; no se han eliminado archivos ni corregido históricos. Se conservó el inventario del worker r68 y se añadió el módulo nuevo.

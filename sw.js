@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=68, BRIDGE=true;
+const RELEASE=69, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -15,7 +15,8 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "index.html": "d6a67beed17fc98a479827ece422527d60fb5e0c803812b7d4cef97947513578",
+ "incorporacion-r69.js": "e26c29bca32a01fe6d481d53f383021c993d77d35bec3c7aaafe902f218ca738",
+ "index.html": "6e63d459acfd35e7d6cd7396f10a5d378b8227d78c04b63c222ff0d645d19dbc",
  "integracion-r6.js": "4fcb82b0565a6b202eebd990993aa639d3cb513d9b28ca4427897918d773b8af",
  "jefatura-21.js": "f247cd8b5a6a8d0459686592703a6e5fd8b5a4e318a2050c28a4a13c079443e0",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",
@@ -57,14 +58,13 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Puente para V3-r7: cambia el controlador sin recargar páginas antiguas ni borrar sus archivos.
  if(BRIDGE&&self.registration.active&&new URL(self.registration.active.scriptURL).pathname===new URL('sw.js',ROOT).pathname)await self.skipWaiting();
 })()));
-function appWindow(u){return shellPath(u)||(u.origin===ROOT.origin&&u.pathname===new URL('acceso-r59.html',ROOT).pathname);}
-async function windows(){return (await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>appWindow(new URL(c.url)));}
+async function windows(){return (await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>shellPath(new URL(c.url)));}
 async function prune(){
  const list=await windows();if(list.some(c=>clientVersions.get(c.id)!==RELEASE))return;
  for(const key of await caches.keys()){
   if(!key.startsWith(PREFIX)||key===CACHE)continue;
   const suffix=key.slice(PREFIX.length), m=/^v3-r(\d+)(?:-verified)?$/.exec(suffix);
-  if(m&&Number(m[1])<RELEASE-1)await caches.delete(key);
+  if(m&&Number(m[1])<RELEASE)await caches.delete(key);
  }
 }
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const c of await windows())c.postMessage({type:'MARC_REPORT_RELEASE'});await prune();})()));
@@ -72,7 +72,7 @@ self.addEventListener('message',e=>{
  const data=e.data||{};
  if(data.type==='MARC_RELEASE'){e.ports[0]?.postMessage({release:RELEASE});return;}
  if(data.type==='MARC_ACTIVATE'&&data.release===RELEASE){e.waitUntil(self.skipWaiting());return;}
- if(data.type==='MARC_CLIENT_RELEASE'&&e.source?.id&&appWindow(new URL(e.source.url))){clientVersions.set(e.source.id,data.release);e.waitUntil(prune());}
+ if(data.type==='MARC_CLIENT_RELEASE'&&e.source?.id&&shellPath(new URL(e.source.url))){clientVersions.set(e.source.id,data.release);e.waitUntil(prune());}
 });
 async function verified(c,url){const hit=await c.match(url);if(hit)return hit;try{const response=await download(url,assets.get(url));await c.put(url,response.clone());return response;}catch{return unavailable();}}
 async function navigation(){const c=await caches.open(CACHE);const saved=await c.match(INDEX);if(saved){const hits=await Promise.all([...assets.keys(),SDK].map(url=>c.match(url)));if(hits.every(Boolean))return saved;}

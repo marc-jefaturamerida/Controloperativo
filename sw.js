@@ -1,6 +1,6 @@
 /* MARC: paquete local verificado, navegación fijada a la versión activa. */
 'use strict';
-const RELEASE=71, BRIDGE=true;
+const RELEASE=72, BRIDGE=true;
 const ROOT=new URL(self.registration.scope), PREFIX='co-pwa-'+ROOT.pathname+'-', CACHE=PREFIX+'v3-r'+RELEASE+'-verified';
 const SNAP=new URL('pwa/v3-r'+RELEASE+'/',ROOT), INDEX=new URL('index.html',SNAP).href;
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
@@ -15,8 +15,8 @@ const FILES={
  "icon-192.png": "6a5f5b055c3cebb4094460f7d8df3cb880447bfdcee2696749f8166aa24772f4",
  "icon-512.png": "b3813368f70e865b6e9bc3b845954fce142627826579793f4ecdbd1896ba8b9e",
  "incidencias-2120.js": "5fbc75b2baae3ce4cb1473167d551d696e2e43fad4a037191d5aa975f05e57c8",
- "incorporacion-r71.js": "e702e36a013df4d9fbdb10169c1e86d0a0d87329cebb023ad6fc4142f522fbda",
- "index.html": "d935404b643ee46a49ae424291d4a30a328b1cd1f99ee7372ec890a9e5e5dac0",
+ "incorporacion-r72.js": "ea5dc34aa4405caf2595325c7e95be175d1cd5cb936a69290ecc4d14a30e7eb4",
+ "index.html": "021a012002a2d3354c5245d96331d7bbe3394116448484f9fa2d1306a9425a0e",
  "integracion-r6.js": "4fcb82b0565a6b202eebd990993aa639d3cb513d9b28ca4427897918d773b8af",
  "jefatura-21.js": "f247cd8b5a6a8d0459686592703a6e5fd8b5a4e318a2050c28a4a13c079443e0",
  "logo-marc.png": "e46a2282eb530686423ac6db194ac22bd43d9a37478f5ab2b7d04b5cf5bab9f7",

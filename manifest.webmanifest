@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Control operativo",
-  "short_name": "Control operativo",
+  "name": "Control operativo v1",
+  "short_name": "Control operativo v1",
   "description": "Control de registros y operación de sucursales",
   "lang": "es-MX",
   "start_url": "./",

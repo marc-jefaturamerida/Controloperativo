@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const window={};vm.runInNewContext(fs.readFileSync(new URL('../incorporacion-r71.js',import.meta.url),'utf8'),{window});const f=window.MarcOnboard69;
+const t={due:'2026-12-05',effective_due:'2026-12-06'};
+for(const [d,s] of [['2026-12-04','Programado'],['2026-12-05','Pospuesto por descanso'],['2026-12-06','Pendiente'],['2026-12-07','Vencido']])assert.equal(f.taskState(t,d),s);
+assert.equal(f.taskState({...t,answered_at:'x',late:true},'2026-12-07'),'Completado con retraso');
+assert(f.visible({show_if:{id:'a',equals:'Sí'}},{a:'Sí'},1));assert(!f.visible({show_if:{id:'a',equals:'Sí'}},{a:'No'},1));
+const eq=(x,y)=>assert.equal(JSON.stringify(x),JSON.stringify(y));
+eq(f.simulatedDeadline('2026-12-05',3,2,false),{planned:'2026-12-07',effective:'2026-12-07',due:'2026-12-09'});
+eq(f.simulatedDeadline('2026-12-05',3,2,true),{planned:'2026-12-07',effective:'2026-12-08',due:'2026-12-10'});
+eq(f.simulatedDeadline('2026-12-30',3,2,false),{planned:'2027-01-01',effective:'2027-01-01',due:'2027-01-03'});
+assert.equal(f.trainingState('approved_late'),'Aprobado con retraso');assert.equal(f.trainingState('cancelled'),'Cerrado sin acreditar');
+console.log('OK estados anteriores, calendario de talleres, descanso y cambio de año (solo JavaScript)');
